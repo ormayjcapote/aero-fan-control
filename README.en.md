@@ -9,14 +9,17 @@
 </p>
 
 <p align="center">
-  <strong>Language / Idioma:</strong> <a href="README.md">Español</a> · English (current)
+  <strong>Language / Idioma:</strong> <a href="README.md">Español</a> · English (current) · <a href="https://ormayjcapote.github.io/aero-fan-control/">🌐 Official Website</a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/ormayjcapote/aero-fan-control/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ormayjcapote/aero-fan-control/ci.yml?style=for-the-badge&label=CI" alt="CI Status" />
+  </a>
   <img src="https://img.shields.io/badge/CachyOS-Arch%20Linux-0A84FF?style=for-the-badge&logo=archlinux&logoColor=white" alt="CachyOS Linux" />
   <img src="https://img.shields.io/badge/GTK4%20%2B%20Libadwaita-Native-30D158?style=for-the-badge&logo=gnome&logoColor=white" alt="GTK4 Libadwaita" />
   <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-FF9F0A?style=for-the-badge" alt="English and Spanish" />
-  <img src="https://img.shields.io/badge/Version-1.2.0-5AC8FA?style=for-the-badge" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/Version-1.2.1-5AC8FA?style=for-the-badge" alt="Version 1.2.1" />
   <img src="https://img.shields.io/badge/License-MIT-8E8E93?style=for-the-badge" alt="MIT License" />
   <a href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux">
     <img src="https://img.shields.io/badge/PayPal-Support%20the%20Developer-0070BA?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal" />

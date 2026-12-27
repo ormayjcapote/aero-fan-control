@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aero — Apple-Inspired Fan & Thermal Control for CachyOS Linux</title>
+  <meta name="description" content="Native GTK4 + Libadwaita + Cairo fan and thermal controller for CachyOS and Arch Linux with Apple macOS Sequoia aesthetics, 60 FPS turbine gauge, smart curves, and live ES/EN UI." />
+  <meta name="keywords" content="CachyOS, Arch Linux, AUR, fan control, thermal monitor, GTK4, Libadwaita, hwmon, PWM, Apple style Linux app, Aero" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/assets/icons/org.cachyos.aero-64.png" />
+
+  <!-- OpenGraph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Aero — Apple-Inspired Fan Control for CachyOS Linux" />
+  <meta property="og:description" content="60 FPS animated turbine, interactive thermal fan curves, real-time sparklines, Dark & Light macOS themes, English & Español." />
+  <meta property="og:image" content="https://ormayjcapote.github.io/aero-fan-control/images/social-preview.png" />
+  <meta property="og:url" content="https://ormayjcapote.github.io/aero-fan-control/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Aero — Apple-Inspired Fan Control for CachyOS Linux" />
+  <meta name="twitter:description" content="Native GTK4 + Libadwaita fan & thermal controller for CachyOS & Arch Linux." />
+  <meta name="twitter:image" content="https://ormayjcapote.github.io/aero-fan-control/images/social-preview.png" />
+
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: rgba(28, 30, 38, 0.72);
+      --surface-solid: #161820;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: rgba(235, 235, 245, 0.66);
+      --blue: #0a84ff;
+      --cyan: #5ac8fa;
+      --green: #30d158;
+      --pink: #ff375f;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Adwaita Sans", sans-serif;
+      background:
+        radial-gradient(900px 500px at 18% -5%, rgba(10, 132, 255, 0.22), transparent 60%),
+        radial-gradient(800px 460px at 86% 12%, rgba(90, 200, 250, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Frosted Apple Sticky Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background: rgba(12, 14, 20, 0.74);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+
+    .pill-btn.primary {
+      border: none;
+      background: linear-gradient(180deg, #1f92ff, #007aff);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.35);
+    }
+
+    .pill-btn.primary:hover { filter: brightness(1.08); }
+
+    .pill-btn.donate {
+      background: rgba(255, 55, 95, 0.14);
+      border-color: rgba(255, 55, 95, 0.35);
+      color: #ff5c7c;
+    }
+
+    .pill-btn.donate:hover { background: rgba(255, 55, 95, 0.24); }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 78px 0 42px;
+    }
+
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      filter: drop-shadow(0 18px 34px rgba(10, 132, 255, 0.28));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10, 132, 255, 0.15);
+      border: 1px solid rgba(90, 200, 250, 0.35);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(95deg, #64d2ff 0%, #0a84ff 65%, #5e5ce6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: clamp(16.5px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .cta-row .pill-btn { padding: 12px 24px; font-size: 15px; }
+
+    /* Showcase switcher */
+    .showcase-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
+    }
+
+    .shot-frame {
+      position: relative;
+      border-radius: 22px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .shot-frame img {
+      width: 100%;
+      display: block;
+      border-radius: 14px;
+    }
+
+    /* Bento Features */
+    section { padding: 72px 0 12px; }
+
+    .sec-title {
+      text-align: center;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .sec-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 620px;
+      margin: 0 auto 38px;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .card:hover { border-color: rgba(90, 200, 250, 0.35); transform: translateY(-2px); }
+
+    .card-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(10, 132, 255, 0.16);
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .card h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.015em; }
+    .card p { font-size: 14.5px; color: var(--muted); }
+
+    /* Install Block */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .code-box {
+      position: relative;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 12px;
+      font-family: "SF Mono", "JetBrains Mono", "Adwaita Mono", monospace;
+      font-size: 13px;
+      color: #cfe8ff;
+      overflow-x: auto;
+      line-height: 1.65;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(10, 132, 255, 0.35); }
+
+    /* Support Banner */
+    .support-card {
+      margin-top: 56px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255, 55, 95, 0.12), rgba(10, 132, 255, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 40px 26px;
+    }
+
+    .support-card h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .support-card p { color: var(--muted); max-width: 540px; margin: 0 auto 22px; }
+
+    footer {
+      text-align: center;
+      padding: 44px 0 56px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/assets/icons/org.cachyos.aero-64.png" alt="Aero Icon" />
+        <span>Aero</span>
+      </a>
+      <div class="nav-actions">
+        <button id="langToggle" class="pill-btn" onclick="toggleLang()">EN</button>
+        <a class="pill-btn donate" href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux" target="_blank" rel="noopener">
+          ♥ <span data-i18n="nav_donate">Donar</span>
+        </a>
+        <a class="pill-btn primary" href="https://github.com/ormayjcapote/aero-fan-control" target="_blank" rel="noopener">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <img class="hero-icon" src="https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/assets/icons/org.cachyos.aero-256.png" alt="Aero Squircle Icon" />
+      <div>
+        <span class="eyebrow">CachyOS &amp; Arch Linux · GTK4 + Libadwaita · v1.2.1</span>
+      </div>
+      <h1>
+        <span data-i18n="hero_t1">Control térmico con estética</span>
+        <span class="gradient-text" data-i18n="hero_t2">Apple para CachyOS</span>
+      </h1>
+      <p data-i18n="hero_sub">
+        Monitorea temperaturas en tiempo real, diseña curvas acústicas inteligentes y controla los ventiladores de tu laptop o PC con la elegancia de macOS Sequoia.
+      </p>
+
+      <div class="cta-row">
+        <a class="pill-btn primary" href="#install" data-i18n="cta_install">Instalar en CachyOS</a>
+        <a class="pill-btn" href="https://github.com/ormayjcapote/aero-fan-control/releases/latest" target="_blank" rel="noopener" data-i18n="cta_release">Última Release v1.2.1</a>
+        <a class="pill-btn" href="https://github.com/ormayjcapote/aero-fan-control" target="_blank" rel="noopener" data-i18n="cta_star">★ Dar estrella en GitHub</a>
+      </div>
+
+      <div class="showcase-tabs">
+        <button class="tab-btn active" onclick="showShot('dark', this)" data-i18n="tab_dark">Modo Oscuro</button>
+        <button class="tab-btn" onclick="showShot('light', this)" data-i18n="tab_light">Modo Claro</button>
+        <button class="tab-btn" onclick="showShot('english', this)" data-i18n="tab_en">English UI</button>
+        <button class="tab-btn" onclick="showShot('sensors', this)" data-i18n="tab_sensors">Sensores Bento</button>
+      </div>
+
+      <div class="shot-frame">
+        <img id="mainShot" src="images/aero-dark-mode.png" alt="Aero Fan Control Screenshot" />
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sec-title" data-i18n="feat_title">Diseñada al detalle para Linux moderno</h2>
+      <p class="sec-sub" data-i18n="feat_sub">Sin Electron ni consumo excesivo de RAM: 100% nativa en GTK4, Libadwaita y Cairo a 60 FPS.</p>
+
+      <div class="bento">
+        <div class="card">
+          <span class="card-badge">60 FPS CAIRO</span>
+          <h3 data-i18n="f1_t">Turbina animada en vivo</h3>
+          <p data-i18n="f1_p">Indicador circular de 9 aspas que gira proporcionalmente a las RPM reales y adapta su acento cromático ante carga alta o emergencia térmica.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">SMART CURVES</span>
+          <h3 data-i18n="f2_t">Curva térmica interactiva</h3>
+          <p data-i18n="f2_p">Arrastra los nodos sobre la gráfica, elige presets (Silenciosa, Equilibrada, Rendimiento), histéresis anti-oscilación y protección automática ≥ 88°C.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">HWMON + ACPI</span>
+          <h3 data-i18n="f3_t">Soporte universal de hardware</h3>
+          <p data-i18n="f3_p">Compatible con placas de escritorio (nct6775, it87), GPUs amdgpu, coretemp/k10temp, NVMe, perfiles ACPI y laptops ASUS (asus-nb-wmi).</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">ES / EN LIVE</span>
+          <h3 data-i18n="f4_t">Bilingüe y temas adaptativos</h3>
+          <p data-i18n="f4_p">Cambia entre Español e Inglés y entre macOS Oscuro y Claro con un solo clic desde la barra superior, sin reiniciar la aplicación.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">POLKIT SECURITY</span>
+          <h3 data-i18n="f5_t">Seguridad sin GUI como root</h3>
+          <p data-i18n="f5_p">Las escrituras en sysfs pasan por pkexec y aero-helper con una lista blanca estricta de rutas y valores permitidos.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">SIMULATION MODE</span>
+          <h3 data-i18n="f6_t">Modo Simulación integrado</h3>
+          <p data-i18n="f6_p">Prueba 3 ventiladores PWM virtuales y respuesta física térmica interactiva con aero-fan-control --demo sin permisos de administrador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="sec-title" data-i18n="inst_title">Instálala en segundos</h2>
+      <p class="sec-sub" data-i18n="inst_sub">Compatible con CachyOS, Arch Linux y derivados con GTK4 y Libadwaita.</p>
+
+      <div class="install-grid">
+        <div class="card">
+          <span class="card-badge">INSTALADOR RÁPIDO</span>
+          <h3 data-i18n="i1_t">Desde GitHub (recomendado)</h3>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>git clone https://github.com/ormayjcapote/aero-fan-control.git
+cd aero-fan-control
+./install.sh
+./install.sh --system   # Polkit</pre>
+          </div>
+        </div>
+        <div class="card">
+          <span class="card-badge">ARCH / CACHYOS PKG</span>
+          <h3 data-i18n="i2_t">Compilar paquete nativo (.pkg.tar.zst)</h3>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>cd aero-fan-control/packaging
+makepkg -si
+aero-fan-control --demo</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="support-card">
+        <h2 data-i18n="sup_t">♥ Apoya el desarrollo de Aero</h2>
+        <p data-i18n="sup_p">Aero es software libre bajo licencia MIT. Si mantiene tu equipo en CachyOS fresco y silencioso, puedes invitar un café al desarrollador por PayPal (ormayjcapote@gmail.com).</p>
+        <a class="pill-btn primary" href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux" target="_blank" rel="noopener" data-i18n="sup_cta">Donar con PayPal</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Aero Fan Control · MIT License · Created by Ormay Capote for CachyOS Linux
+    </div>
+  </footer>
+
+  <script>
+    const SHOTS = {
+      dark: 'images/aero-dark-mode.png',
+      light: 'images/aero-light-mode.png',
+      english: 'images/aero-english-mode.png',
+      sensors: 'images/aero-sensors-bento.png'
+    };
+
+    function showShot(key, btn) {
+      document.getElementById('mainShot').src = SHOTS[key];
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function copyCode(btn) {
+      const text = btn.parentElement.querySelector('pre').innerText;
+      navigator.clipboard.writeText(text);
+      const prev = btn.innerText;
+      btn.innerText = '✓';
+      setTimeout(() => btn.innerText = prev, 1400);
+    }
+
+    const I18N = {
+      es: {
+        nav_donate: 'Donar',
+        hero_t1: 'Control térmico con estética',
+        hero_t2: 'Apple para CachyOS',
+        hero_sub: 'Monitorea temperaturas en tiempo real, diseña curvas acústicas inteligentes y controla los ventiladores de tu laptop o PC con la elegancia de macOS Sequoia.',
+        cta_install: 'Instalar en CachyOS',
+        cta_release: 'Última Release v1.2.1',
+        cta_star: '★ Dar estrella en GitHub',
+        tab_dark: 'Modo Oscuro',
+        tab_light: 'Modo Claro',
+        tab_en: 'English UI',
+        tab_sensors: 'Sensores Bento',
+        feat_title: 'Diseñada al detalle para Linux moderno',
+        feat_sub: 'Sin Electron ni consumo excesivo de RAM: 100% nativa en GTK4, Libadwaita y Cairo a 60 FPS.',
+        f1_t: 'Turbina animada en vivo',
+        f1_p: 'Indicador circular de 9 aspas que gira proporcionalmente a las RPM reales y adapta su acento cromático ante carga alta o emergencia térmica.',
+        f2_t: 'Curva térmica interactiva',
+        f2_p: 'Arrastra los nodos sobre la gráfica, elige presets (Silenciosa, Equilibrada, Rendimiento), histéresis anti-oscilación y protección automática ≥ 88°C.',
+        f3_t: 'Soporte universal de hardware',
+        f3_p: 'Compatible con placas de escritorio (nct6775, it87), GPUs amdgpu, coretemp/k10temp, NVMe, perfiles ACPI y laptops ASUS (asus-nb-wmi).',
+        f4_t: 'Bilingüe y temas adaptativos',
+        f4_p: 'Cambia entre Español e Inglés y entre macOS Oscuro y Claro con un solo clic desde la barra superior, sin reiniciar la aplicación.',
+        f5_t: 'Seguridad sin GUI como root',
+        f5_p: 'Las escrituras en sysfs pasan por pkexec y aero-helper con una lista blanca estricta de rutas y valores permitidos.',
+        f6_t: 'Modo Simulación integrado',
+        f6_p: 'Prueba 3 ventiladores PWM virtuales y respuesta física térmica interactiva con aero-fan-control --demo sin permisos de administrador.',
+        inst_title: 'Instálala en segundos',
+        inst_sub: 'Compatible con CachyOS, Arch Linux y derivados con GTK4 y Libadwaita.',
+        i1_t: 'Desde GitHub (recomendado)',
+        i2_t: 'Compilar paquete nativo (.pkg.tar.zst)',
+        sup_t: '♥ Apoya el desarrollo de Aero',
+        sup_p: 'Aero es software libre bajo licencia MIT. Si mantiene tu equipo en CachyOS fresco y silencioso, puedes invitar un café al desarrollador por PayPal (ormayjcapote@gmail.com).',
+        sup_cta: 'Donar con PayPal'
+      },
+      en: {
+        nav_donate: 'Donate',
+        hero_t1: 'Apple-inspired thermal control',
+        hero_t2: 'for CachyOS Linux',
+        hero_sub: 'Monitor live temperatures, sculpt smart acoustic fan curves, and control laptop or desktop fans with refined macOS Sequoia aesthetics.',
+        cta_install: 'Install on CachyOS',
+        cta_release: 'Latest Release v1.2.1',
+        cta_star: '★ Star on GitHub',
+        tab_dark: 'Dark Mode',
+        tab_light: 'Light Mode',
+        tab_en: 'English UI',
+        tab_sensors: 'Bento Sensors',
+        feat_title: 'Crafted natively for modern Linux',
+        feat_sub: 'No Electron bloat: 100% native GTK4, Libadwaita, and 60 FPS Cairo rendering.',
+        f1_t: 'Live 60 FPS animated turbine',
+        f1_p: 'Precision 9-blade gauge rotating smoothly with real RPM and shifting color accents under heavy load or thermal emergency.',
+        f2_t: 'Interactive smart fan curves',
+        f2_p: 'Drag nodes directly on the chart, pick Quiet / Balanced / Performance presets, tune hysteresis, and rely on ≥ 88°C safety override.',
+        f3_t: 'Universal Linux hardware support',
+        f3_p: 'Works with desktop hwmon chips (nct6775, it87), amdgpu, coretemp/k10temp, NVMe, ACPI platform_profile, and ASUS laptops (asus-nb-wmi).',
+        f4_t: 'Bilingual & adaptive themes',
+        f4_p: 'Switch live between English and Spanish and between macOS Dark and Light modes right from the header bar.',
+        f5_t: 'Secure non-root architecture',
+        f5_p: 'Privileged sysfs writes are isolated via pkexec and a strictly allowlisted aero-helper with Polkit authentication.',
+        f6_t: 'Built-in Simulation Mode',
+        f6_p: 'Preview 3 virtual PWM fans and dynamic thermal physics with aero-fan-control --demo without root permissions.',
+        inst_title: 'Install in seconds',
+        inst_sub: 'Built for CachyOS, Arch Linux, and derivatives with GTK4 and Libadwaita.',
+        i1_t: 'From GitHub (recommended)',
+        i2_t: 'Build native Arch/CachyOS package',
+        sup_t: '♥ Support Aero Development',
+        sup_p: 'Aero is free MIT-licensed software. If it keeps your CachyOS machine cool and quiet, you can buy the developer a coffee via PayPal (ormayjcapote@gmail.com).',
+        sup_cta: 'Donate with PayPal'
+      }
+    };
+
+    let curLang = (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'es';
+    function applyLang() {
+      document.documentElement.lang = curLang;
+      document.getElementById('langToggle').innerText = curLang === 'es' ? 'EN' : 'ES';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[curLang][k]) el.innerText = I18N[curLang][k];
+      });
+    }
+    function toggleLang() {
+      curLang = curLang === 'es' ? 'en' : 'es';
+      applyLang();
+    }
+    applyLang();
+  </script>
+</body>
+</html>
