@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+packaging/pkg/
+packaging/src/
+packaging/*.pkg.tar.*
+.DS_Store

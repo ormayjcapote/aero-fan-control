@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Soft Apple macOS icon ambient shadow -->
+    <filter id="iconShadow" x="-15%" y="-12%" width="130%" height="134%">
+      <feDropShadow dx="0" dy="26" stdDeviation="28" flood-color="#050811" flood-opacity="0.34"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#050811" flood-opacity="0.20"/>
+    </filter>
+
+    <!-- Recessed chamber shadow -->
+    <filter id="chamberGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="bladeShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+
+    <filter id="hubShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.50"/>
+    </filter>
+
+    <!-- Space-silver / anodized titanium macOS squircle housing -->
+    <linearGradient id="bodyGrad" x1="18%" y1="4%" x2="82%" y2="96%">
+      <stop offset="0%" stop-color="#F7F8FA"/>
+      <stop offset="32%" stop-color="#E4E7EE"/>
+      <stop offset="68%" stop-color="#CFD4DF"/>
+      <stop offset="100%" stop-color="#B8C0CF"/>
+    </linearGradient>
+
+    <!-- Subtle top satin reflection -->
+    <linearGradient id="topGloss" x1="50%" y1="0%" x2="50%" y2="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Chamfered metallic outer bevel -->
+    <linearGradient id="outerBevel" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#D8DDE7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7B8498" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Machined circular aluminum bezel ring -->
+    <linearGradient id="bezelRing" x1="25%" y1="8%" x2="75%" y2="92%">
+      <stop offset="0%" stop-color="#8B94A6"/>
+      <stop offset="30%" stop-color="#D5DBE6"/>
+      <stop offset="55%" stop-color="#FFFFFF"/>
+      <stop offset="80%" stop-color="#C2C9D8"/>
+      <stop offset="100%" stop-color="#7D879B"/>
+    </linearGradient>
+
+    <!-- Deep obsidian sapphire chamber cavity -->
+    <radialGradient id="cavityGrad" cx="50%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="#1D2638"/>
+      <stop offset="55%" stop-color="#111622"/>
+      <stop offset="86%" stop-color="#090C14"/>
+      <stop offset="100%" stop-color="#04060B"/>
+    </radialGradient>
+
+    <!-- Apple System Blue / Cyan luminous airflow halo -->
+    <linearGradient id="appleBlueRing" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#5AC8FA"/>
+      <stop offset="45%" stop-color="#0A84FF"/>
+      <stop offset="80%" stop-color="#30B0FF"/>
+      <stop offset="100%" stop-color="#64D2FF"/>
+    </linearGradient>
+
+    <radialGradient id="coolAmbient" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#0A84FF" stop-opacity="0.0"/>
+      <stop offset="88%" stop-color="#0A84FF" stop-opacity="0.30"/>
+      <stop offset="96%" stop-color="#64D2FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#5AC8FA" stop-opacity="0.0"/>
+    </radialGradient>
+
+    <!-- Sculpted gunmetal / titanium fan blade shading -->
+    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6C7689"/>
+      <stop offset="35%" stop-color="#434C5E"/>
+      <stop offset="72%" stop-color="#272E3D"/>
+      <stop offset="100%" stop-color="#191E29"/>
+    </linearGradient>
+
+    <linearGradient id="bladeSpec" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#E5F1FF" stop-opacity="0.82"/>
+      <stop offset="48%" stop-color="#9CB4D4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Center CNC aluminum hub -->
+    <radialGradient id="hubOuter" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#DCE2EC"/>
+      <stop offset="75%" stop-color="#9CA6B8"/>
+      <stop offset="100%" stop-color="#646D80"/>
+    </radialGradient>
+
+    <radialGradient id="hubCore" cx="40%" cy="34%" r="60%">
+      <stop offset="0%" stop-color="#64D2FF"/>
+      <stop offset="45%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#0055C4"/>
+    </radialGradient>
+
+    <!-- Sapphire glass dome reflection -->
+    <linearGradient id="glassReflection" x1="35%" y1="0%" x2="60%" y2="62%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <clipPath id="squircleClip">
+      <path d="M 946.00 512.00 L 945.86 621.44 L 945.43 658.93 L 944.72 686.51 L 943.72 709.08 L 942.43 728.50 L 940.86 745.69 L 938.99 761.17 L 936.83 775.31 L 934.38 788.32 L 931.62 800.39 L 928.57 811.63 L 925.20 822.14 L 921.53 831.99 L 917.54 841.25 L 913.22 849.96 L 908.57 858.17 L 903.59 865.90 L 898.25 873.18 L 892.56 880.04 L 886.49 886.49 L 880.04 892.56 L 873.18 898.25 L 865.90 903.59 L 858.17 908.57 L 849.96 913.22 L 841.25 917.54 L 831.99 921.53 L 822.14 925.20 L 811.63 928.57 L 800.39 931.62 L 788.32 934.38 L 775.31 936.83 L 761.17 938.99 L 745.69 940.86 L 728.50 942.43 L 709.08 943.72 L 686.51 944.72 L 658.93 945.43 L 621.44 945.86 L 512.00 946.00 L 402.56 945.86 L 365.07 945.43 L 337.49 944.72 L 314.92 943.72 L 295.50 942.43 L 278.31 940.86 L 262.83 938.99 L 248.69 936.83 L 235.68 934.38 L 223.61 931.62 L 212.37 928.57 L 201.86 925.20 L 192.01 921.53 L 182.75 917.54 L 174.04 913.22 L 165.83 908.57 L 158.10 903.59 L 150.82 898.25 L 143.96 892.56 L 137.51 886.49 L 131.44 880.04 L 125.75 873.18 L 120.41 865.90 L 115.43 858.17 L 110.78 849.96 L 106.46 841.25 L 102.47 831.99 L 98.80 822.14 L 95.43 811.63 L 92.38 800.39 L 89.62 788.32 L 87.17 775.31 L 85.01 761.17 L 83.14 745.69 L 81.57 728.50 L 80.28 709.08 L 79.28 686.51 L 78.57 658.93 L 78.14 621.44 L 78.00 512.00 L 78.14 402.56 L 78.57 365.07 L 79.28 337.49 L 80.28 314.92 L 81.57 295.50 L 83.14 278.31 L 85.01 262.83 L 87.17 248.69 L 89.62 235.68 L 92.38 223.61 L 95.43 212.37 L 98.80 201.86 L 102.47 192.01 L 106.46 182.75 L 110.78 174.04 L 115.43 165.83 L 120.41 158.10 L 125.75 150.82 L 131.44 143.96 L 137.51 137.51 L 143.96 131.44 L 150.82 125.75 L 158.10 120.41 L 165.83 115.43 L 174.04 110.78 L 182.75 106.46 L 192.01 102.47 L 201.86 98.80 L 212.37 95.43 L 223.61 92.38 L 235.68 89.62 L 248.69 87.17 L 262.83 85.01 L 278.31 83.14 L 295.50 81.57 L 314.92 80.28 L 337.49 79.28 L 365.07 78.57 L 402.56 78.14 L 512.00 78.00 L 621.44 78.14 L 658.93 78.57 L 686.51 79.28 L 709.08 80.28 L 728.50 81.57 L 745.69 83.14 L 761.17 85.01 L 775.31 87.17 L 788.32 89.62 L 800.39 92.38 L 811.63 95.43 L 822.14 98.80 L 831.99 102.47 L 841.25 106.46 L 849.96 110.78 L 858.17 115.43 L 865.90 120.41 L 873.18 125.75 L 880.04 131.44 L 886.49 137.51 L 892.56 143.96 L 898.25 150.82 L 903.59 158.10 L 908.57 165.83 L 913.22 174.04 L 917.54 182.75 L 921.53 192.01 L 925.20 201.86 L 928.57 212.37 L 931.62 223.61 L 934.38 235.68 L 936.83 248.69 L 938.99 262.83 L 940.86 278.31 L 942.43 295.50 L 943.72 314.92 L 944.72 337.49 L 945.43 365.07 L 945.86 402.56 Z"/>
+    </clipPath>
+
+    <clipPath id="chamberClip">
+      <circle cx="512" cy="512" r="290"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main macOS Squircle Housing -->
+  <g filter="url(#iconShadow)">
+    <path d="M 946.00 512.00 L 945.86 621.44 L 945.43 658.93 L 944.72 686.51 L 943.72 709.08 L 942.43 728.50 L 940.86 745.69 L 938.99 761.17 L 936.83 775.31 L 934.38 788.32 L 931.62 800.39 L 928.57 811.63 L 925.20 822.14 L 921.53 831.99 L 917.54 841.25 L 913.22 849.96 L 908.57 858.17 L 903.59 865.90 L 898.25 873.18 L 892.56 880.04 L 886.49 886.49 L 880.04 892.56 L 873.18 898.25 L 865.90 903.59 L 858.17 908.57 L 849.96 913.22 L 841.25 917.54 L 831.99 921.53 L 822.14 925.20 L 811.63 928.57 L 800.39 931.62 L 788.32 934.38 L 775.31 936.83 L 761.17 938.99 L 745.69 940.86 L 728.50 942.43 L 709.08 943.72 L 686.51 944.72 L 658.93 945.43 L 621.44 945.86 L 512.00 946.00 L 402.56 945.86 L 365.07 945.43 L 337.49 944.72 L 314.92 943.72 L 295.50 942.43 L 278.31 940.86 L 262.83 938.99 L 248.69 936.83 L 235.68 934.38 L 223.61 931.62 L 212.37 928.57 L 201.86 925.20 L 192.01 921.53 L 182.75 917.54 L 174.04 913.22 L 165.83 908.57 L 158.10 903.59 L 150.82 898.25 L 143.96 892.56 L 137.51 886.49 L 131.44 880.04 L 125.75 873.18 L 120.41 865.90 L 115.43 858.17 L 110.78 849.96 L 106.46 841.25 L 102.47 831.99 L 98.80 822.14 L 95.43 811.63 L 92.38 800.39 L 89.62 788.32 L 87.17 775.31 L 85.01 761.17 L 83.14 745.69 L 81.57 728.50 L 80.28 709.08 L 79.28 686.51 L 78.57 658.93 L 78.14 621.44 L 78.00 512.00 L 78.14 402.56 L 78.57 365.07 L 79.28 337.49 L 80.28 314.92 L 81.57 295.50 L 83.14 278.31 L 85.01 262.83 L 87.17 248.69 L 89.62 235.68 L 92.38 223.61 L 95.43 212.37 L 98.80 201.86 L 102.47 192.01 L 106.46 182.75 L 110.78 174.04 L 115.43 165.83 L 120.41 158.10 L 125.75 150.82 L 131.44 143.96 L 137.51 137.51 L 143.96 131.44 L 150.82 125.75 L 158.10 120.41 L 165.83 115.43 L 174.04 110.78 L 182.75 106.46 L 192.01 102.47 L 201.86 98.80 L 212.37 95.43 L 223.61 92.38 L 235.68 89.62 L 248.69 87.17 L 262.83 85.01 L 278.31 83.14 L 295.50 81.57 L 314.92 80.28 L 337.49 79.28 L 365.07 78.57 L 402.56 78.14 L 512.00 78.00 L 621.44 78.14 L 658.93 78.57 L 686.51 79.28 L 709.08 80.28 L 728.50 81.57 L 745.69 83.14 L 761.17 85.01 L 775.31 87.17 L 788.32 89.62 L 800.39 92.38 L 811.63 95.43 L 822.14 98.80 L 831.99 102.47 L 841.25 106.46 L 849.96 110.78 L 858.17 115.43 L 865.90 120.41 L 873.18 125.75 L 880.04 131.44 L 886.49 137.51 L 892.56 143.96 L 898.25 150.82 L 903.59 158.10 L 908.57 165.83 L 913.22 174.04 L 917.54 182.75 L 921.53 192.01 L 925.20 201.86 L 928.57 212.37 L 931.62 223.61 L 934.38 235.68 L 936.83 248.69 L 938.99 262.83 L 940.86 278.31 L 942.43 295.50 L 943.72 314.92 L 944.72 337.49 L 945.43 365.07 L 945.86 402.56 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#squircleClip)">
+      <!-- Satin top sheen -->
+      <path d="M 936.00 512.00 L 935.86 618.92 L 935.44 655.55 L 934.75 682.49 L 933.77 704.54 L 932.51 723.51 L 930.97 740.30 L 929.15 755.43 L 927.04 769.24 L 924.64 781.95 L 921.95 793.74 L 918.97 804.72 L 915.68 814.99 L 912.09 824.62 L 908.19 833.66 L 903.97 842.17 L 899.44 850.19 L 894.56 857.74 L 889.35 864.86 L 883.79 871.56 L 877.86 877.86 L 871.56 883.79 L 864.86 889.35 L 857.74 894.56 L 850.19 899.44 L 842.17 903.97 L 833.66 908.19 L 824.62 912.09 L 814.99 915.68 L 804.72 918.97 L 793.74 921.95 L 781.95 924.64 L 769.24 927.04 L 755.43 929.15 L 740.30 930.97 L 723.51 932.51 L 704.54 933.77 L 682.49 934.75 L 655.55 935.44 L 618.92 935.86 L 512.00 936.00 L 405.08 935.86 L 368.45 935.44 L 341.51 934.75 L 319.46 933.77 L 300.49 932.51 L 283.70 930.97 L 268.57 929.15 L 254.76 927.04 L 242.05 924.64 L 230.26 921.95 L 219.28 918.97 L 209.01 915.68 L 199.38 912.09 L 190.34 908.19 L 181.83 903.97 L 173.81 899.44 L 166.26 894.56 L 159.14 889.35 L 152.44 883.79 L 146.14 877.86 L 140.21 871.56 L 134.65 864.86 L 129.44 857.74 L 124.56 850.19 L 120.03 842.17 L 115.81 833.66 L 111.91 824.62 L 108.32 814.99 L 105.03 804.72 L 102.05 793.74 L 99.36 781.95 L 96.96 769.24 L 94.85 755.43 L 93.03 740.30 L 91.49 723.51 L 90.23 704.54 L 89.25 682.49 L 88.56 655.55 L 88.14 618.92 L 88.00 512.00 L 88.14 405.08 L 88.56 368.45 L 89.25 341.51 L 90.23 319.46 L 91.49 300.49 L 93.03 283.70 L 94.85 268.57 L 96.96 254.76 L 99.36 242.05 L 102.05 230.26 L 105.03 219.28 L 108.32 209.01 L 111.91 199.38 L 115.81 190.34 L 120.03 181.83 L 124.56 173.81 L 129.44 166.26 L 134.65 159.14 L 140.21 152.44 L 146.14 146.14 L 152.44 140.21 L 159.14 134.65 L 166.26 129.44 L 173.81 124.56 L 181.83 120.03 L 190.34 115.81 L 199.38 111.91 L 209.01 108.32 L 219.28 105.03 L 230.26 102.05 L 242.05 99.36 L 254.76 96.96 L 268.57 94.85 L 283.70 93.03 L 300.49 91.49 L 319.46 90.23 L 341.51 89.25 L 368.45 88.56 L 405.08 88.14 L 512.00 88.00 L 618.92 88.14 L 655.55 88.56 L 682.49 89.25 L 704.54 90.23 L 723.51 91.49 L 740.30 93.03 L 755.43 94.85 L 769.24 96.96 L 781.95 99.36 L 793.74 102.05 L 804.72 105.03 L 814.99 108.32 L 824.62 111.91 L 833.66 115.81 L 842.17 120.03 L 850.19 124.56 L 857.74 129.44 L 864.86 134.65 L 871.56 140.21 L 877.86 146.14 L 883.79 152.44 L 889.35 159.14 L 894.56 166.26 L 899.44 173.81 L 903.97 181.83 L 908.19 190.34 L 912.09 199.38 L 915.68 209.01 L 918.97 219.28 L 921.95 230.26 L 924.64 242.05 L 927.04 254.76 L 929.15 268.57 L 930.97 283.70 L 932.51 300.49 L 933.77 319.46 L 934.75 341.51 L 935.44 368.45 L 935.86 405.08 Z" fill="url(#topGloss)"/>
+      <!-- Subtle machined micro-highlights in corners -->
+      <circle cx="512" cy="120" r="460" fill="#FFFFFF" opacity="0.16"/>
+    </g>
+    <!-- Crisp chamfered border -->
+    <path d="M 943.00 512.00 L 942.86 620.68 L 942.43 657.92 L 941.73 685.30 L 940.73 707.72 L 939.46 727.01 L 937.89 744.07 L 936.04 759.45 L 933.89 773.49 L 931.46 786.41 L 928.72 798.39 L 925.69 809.55 L 922.35 819.99 L 918.70 829.78 L 914.73 838.97 L 910.45 847.63 L 905.83 855.77 L 900.88 863.45 L 895.58 870.68 L 889.93 877.49 L 883.90 883.90 L 877.49 889.93 L 870.68 895.58 L 863.45 900.88 L 855.77 905.83 L 847.63 910.45 L 838.97 914.73 L 829.78 918.70 L 819.99 922.35 L 809.55 925.69 L 798.39 928.72 L 786.41 931.46 L 773.49 933.89 L 759.45 936.04 L 744.07 937.89 L 727.01 939.46 L 707.72 940.73 L 685.30 941.73 L 657.92 942.43 L 620.68 942.86 L 512.00 943.00 L 403.32 942.86 L 366.08 942.43 L 338.70 941.73 L 316.28 940.73 L 296.99 939.46 L 279.93 937.89 L 264.55 936.04 L 250.51 933.89 L 237.59 931.46 L 225.61 928.72 L 214.45 925.69 L 204.01 922.35 L 194.22 918.70 L 185.03 914.73 L 176.37 910.45 L 168.23 905.83 L 160.55 900.88 L 153.32 895.58 L 146.51 889.93 L 140.10 883.90 L 134.07 877.49 L 128.42 870.68 L 123.12 863.45 L 118.17 855.77 L 113.55 847.63 L 109.27 838.97 L 105.30 829.78 L 101.65 819.99 L 98.31 809.55 L 95.28 798.39 L 92.54 786.41 L 90.11 773.49 L 87.96 759.45 L 86.11 744.07 L 84.54 727.01 L 83.27 707.72 L 82.27 685.30 L 81.57 657.92 L 81.14 620.68 L 81.00 512.00 L 81.14 403.32 L 81.57 366.08 L 82.27 338.70 L 83.27 316.28 L 84.54 296.99 L 86.11 279.93 L 87.96 264.55 L 90.11 250.51 L 92.54 237.59 L 95.28 225.61 L 98.31 214.45 L 101.65 204.01 L 105.30 194.22 L 109.27 185.03 L 113.55 176.37 L 118.17 168.23 L 123.12 160.55 L 128.42 153.32 L 134.07 146.51 L 140.10 140.10 L 146.51 134.07 L 153.32 128.42 L 160.55 123.12 L 168.23 118.17 L 176.37 113.55 L 185.03 109.27 L 194.22 105.30 L 204.01 101.65 L 214.45 98.31 L 225.61 95.28 L 237.59 92.54 L 250.51 90.11 L 264.55 87.96 L 279.93 86.11 L 296.99 84.54 L 316.28 83.27 L 338.70 82.27 L 366.08 81.57 L 403.32 81.14 L 512.00 81.00 L 620.68 81.14 L 657.92 81.57 L 685.30 82.27 L 707.72 83.27 L 727.01 84.54 L 744.07 86.11 L 759.45 87.96 L 773.49 90.11 L 786.41 92.54 L 798.39 95.28 L 809.55 98.31 L 819.99 101.65 L 829.78 105.30 L 838.97 109.27 L 847.63 113.55 L 855.77 118.17 L 863.45 123.12 L 870.68 128.42 L 877.49 134.07 L 883.90 140.10 L 889.93 146.51 L 895.58 153.32 L 900.88 160.55 L 905.83 168.23 L 910.45 176.37 L 914.73 185.03 L 918.70 194.22 L 922.35 204.01 L 925.69 214.45 L 928.72 225.61 L 931.46 237.59 L 933.89 250.51 L 936.04 264.55 L 937.89 279.93 L 939.46 296.99 L 940.73 316.28 L 941.73 338.70 L 942.43 366.08 L 942.86 403.32 Z" fill="none" stroke="url(#outerBevel)" stroke-width="6"/>
+  </g>
+
+  <!-- Precision Corner Fastener Micro-Accents (subtle Apple Pro hardware nod) -->
+  <g opacity="0.32">
+    <circle cx="190" cy="190" r="10" fill="#7D8699"/>
+    <circle cx="188" cy="188" r="4" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="834" cy="190" r="10" fill="#7D8699"/>
+    <circle cx="832" cy="188" r="4" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="190" cy="834" r="10" fill="#7D8699"/>
+    <circle cx="188" cy="832" r="4" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="834" cy="834" r="10" fill="#7D8699"/>
+    <circle cx="832" cy="832" r="4" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+
+  <!-- Machined Outer Turbine Bezel -->
+  <circle cx="512" cy="512" r="332" fill="url(#bezelRing)"/>
+  <circle cx="512" cy="512" r="332" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3"/>
+  <circle cx="512" cy="512" r="306" fill="#0B0F18"/>
+
+  <!-- Luminous Apple Blue Cool-Air Ring Glow -->
+  <circle cx="512" cy="512" r="298" fill="none" stroke="url(#appleBlueRing)" stroke-width="11" opacity="0.92" filter="url(#chamberGlow)"/>
+
+  <!-- Recessed Turbine Chamber -->
+  <circle cx="512" cy="512" r="290" fill="url(#cavityGrad)"/>
+  <circle cx="512" cy="512" r="290" fill="url(#coolAmbient)"/>
+
+  <!-- Precision Aerodynamic 9-Blade Turbine -->
+  <g clip-path="url(#chamberClip)" filter="url(#bladeShadow)">
+    <g transform="translate(512,512) rotate(0.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(40.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(80.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(120.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(160.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(200.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(240.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(280.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(512,512) rotate(320.000)">
+      <path d="M -14,-44 C -46,-102 -62,-176 -36,-244 C -24,-257 18,-260 44,-248 C 58,-240 62,-220 50,-196 C 32,-158 26,-102 22,-44 Z" fill="url(#bladeGrad)" stroke="#111622" stroke-opacity="0.45" stroke-width="2.2"/>
+      <path d="M -10,-52 C -36,-106 -49,-170 -28,-236 C -20,-245 -2,-248 14,-244 C -8,-182 -6,-116 8,-52 Z" fill="url(#bladeSpec)" opacity="0.68"/>
+      <path d="M -34,-241 C -22,-254 17,-257 42,-245 C 54,-238 57,-222 47,-202" fill="none" stroke="#9AD8FF" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Inner Chamfer Shadow of Chamber -->
+  <circle cx="512" cy="512" r="289" fill="none" stroke="#000000" stroke-opacity="0.58" stroke-width="14"/>
+  <circle cx="512" cy="512" r="294" fill="none" stroke="url(#appleBlueRing)" stroke-opacity="0.88" stroke-width="4.5"/>
+
+  <!-- Central Machined Hub + Glowing Apple Core Dot -->
+  <g filter="url(#hubShadow)">
+    <circle cx="512" cy="512" r="92" fill="url(#hubOuter)"/>
+    <circle cx="512" cy="512" r="92" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2.5"/>
+    <circle cx="512" cy="512" r="64" fill="#1C2331"/>
+    <circle cx="512" cy="512" r="56" fill="url(#hubCore)"/>
+    <!-- Glass specular glint on center core -->
+    <ellipse cx="496" cy="492" rx="22" ry="13" transform="rotate(-25 496 492)" fill="#FFFFFF" opacity="0.46"/>
+  </g>
+
+  <!-- Subtle Sapphire Glass Top Specular Arc -->
+  <g clip-path="url(#chamberClip)">
+    <ellipse cx="512" cy="272" rx="260" ry="140" fill="url(#glassReflection)"/>
+  </g>
+</svg>

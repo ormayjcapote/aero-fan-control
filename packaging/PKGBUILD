@@ -1,0 +1,44 @@
+# Maintainer: Aero Fan Control for CachyOS
+pkgname=aero-fan-control
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Aplicación de control de ventiladores y curvas térmicas con estética Apple para CachyOS Linux"
+arch=('any')
+url="https://github.com/ormayjcapote/aero-fan-control"
+license=('MIT')
+depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita' 'polkit')
+optdepends=('lm_sensors: detección ampliada de sensores hwmon')
+source=()
+
+package() {
+  local srcdir_root="${startdir}/.."
+
+  install -dm755 "${pkgdir}/usr/local/lib/${pkgname}"
+  cp -r "${srcdir_root}/aero" "${pkgdir}/usr/local/lib/${pkgname}/"
+  cp -r "${srcdir_root}/assets" "${pkgdir}/usr/local/lib/${pkgname}/"
+
+  install -Dm755 "${srcdir_root}/scripts/aero-helper" "${pkgdir}/usr/local/libexec/aero-helper"
+  install -Dm644 "${srcdir_root}/packaging/org.cachyos.aero.policy" \
+    "${pkgdir}/usr/share/polkit-1/actions/org.cachyos.aero.policy"
+  install -Dm644 "${srcdir_root}/packaging/org.cachyos.aero.desktop" \
+    "${pkgdir}/usr/share/applications/org.cachyos.aero.desktop"
+  install -Dm644 "${srcdir_root}/packaging/aero-daemon.service" \
+    "${pkgdir}/usr/lib/systemd/system/aero-daemon.service"
+
+  # Launcher script
+  install -dm755 "${pkgdir}/usr/bin"
+  cat > "${pkgdir}/usr/bin/${pkgname}" << 'EOF'
+#!/usr/bin/env bash
+export PYTHONPATH="/usr/local/lib/aero-fan-control:${PYTHONPATH:-}"
+exec /usr/bin/python3 -m aero "$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/${pkgname}"
+
+  # Apple-style squircle icons across Freedesktop hicolor sizes
+  install -Dm644 "${srcdir_root}/assets/icons/org.cachyos.aero.svg" \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps/org.cachyos.aero.svg"
+  for sz in 32 48 64 128 256 512; do
+    install -Dm644 "${srcdir_root}/assets/icons/org.cachyos.aero-${sz}.png" \
+      "${pkgdir}/usr/share/icons/hicolor/${sz}x${sz}/apps/org.cachyos.aero.png"
+  done
+}

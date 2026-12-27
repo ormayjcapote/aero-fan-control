@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Aero Fan Control</vendor>
+  <vendor_url>https://cachyos.org</vendor_url>
+  <icon_name>org.cachyos.aero</icon_name>
+
+  <action id="org.cachyos.aero.set-fan">
+    <description>Controlar ventiladores y perfil térmico del sistema</description>
+    <description xml:lang="en">Control system fans and thermal profile</description>
+    <message>Se requiere autorización para ajustar la velocidad de los ventiladores en CachyOS.</message>
+    <message xml:lang="en">Authentication is required to adjust system fan speed on CachyOS.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/aero-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,13 @@
+[Unit]
+Description=Aero Fan Control — Curva térmica inteligente para CachyOS
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m aero --daemon
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONPATH=/usr/local/lib/aero-fan-control
+
+[Install]
+WantedBy=multi-user.target

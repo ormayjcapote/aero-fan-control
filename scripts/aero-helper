@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Privileged sysfs fan-control helper for Aero (invoked via pkexec).
+
+Strictly validates target paths and values against an explicit allowlist so
+only legitimate Linux fan/thermal control nodes can ever be written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Tuple
+
+ALLOWLIST_RULES = (
+    # Standard Linux hwmon PWM duty (0..255)
+    (re.compile(r"^/sys/class/hwmon/hwmon[0-9]+/pwm[0-9]+$"), "int_0_255"),
+    # Standard Linux hwmon PWM mode (0=full, 1=manual, 2=auto)
+    (re.compile(r"^/sys/class/hwmon/hwmon[0-9]+/pwm[0-9]+_enable$"), "int_0_2"),
+    # ASUS laptop WMI thermal policy (0=balanced, 1=overboost, 2=silent)
+    (re.compile(r"^/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy$"), "int_0_2"),
+    # Standard Linux ACPI platform profile
+    (re.compile(r"^/sys/firmware/acpi/platform_profile$"), "acpi_profile"),
+)
+
+VALID_ACPI_PROFILES = {"low-power", "quiet", "balanced", "balanced-performance", "performance"}
+
+
+def validate_operation(path_str: str, value: str) -> Tuple[bool, str]:
+    """Validate that (path_str, value) strictly satisfies the sysfs allowlist."""
+    if "\x00" in path_str or ".." in path_str:
+        return False, f"Ruta inválida rechazada: {path_str}"
+
+    normalized = os.path.normpath(path_str)
+    if normalized != path_str:
+        return False, f"Ruta no normalizada rechazada: {path_str}"
+
+    for pattern, kind in ALLOWLIST_RULES:
+        if pattern.match(path_str):
+            if kind == "int_0_255":
+                if not re.fullmatch(r"[0-9]{1,3}", value) or not (0 <= int(value) <= 255):
+                    return False, f"Valor PWM fuera de rango (0..255): {value}"
+                return True, "ok"
+            if kind == "int_0_2":
+                if value not in ("0", "1", "2"):
+                    return False, f"Modo inválido (0..2): {value}"
+                return True, "ok"
+            if kind == "acpi_profile":
+                if value not in VALID_ACPI_PROFILES:
+                    return False, f"Perfil ACPI no permitido: {value}"
+                return True, "ok"
+
+    return False, f"Ruta fuera de la lista permitida: {path_str}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Aero privileged sysfs writer")
+    parser.add_argument(
+        "--set",
+        action="append",
+        required=True,
+        metavar="PATH=VALUE",
+        help="Sysfs target path and value to write",
+    )
+    args = parser.parse_args(argv)
+
+    operations = []
+    for entry in args.set:
+        if "=" not in entry:
+            print(f"Formato inválido (esperado PATH=VALUE): {entry}", file=sys.stderr)
+            return 2
+        path_str, value = entry.split("=", 1)
+        ok, reason = validate_operation(path_str, value)
+        if not ok:
+            print(reason, file=sys.stderr)
+            return 3
+        operations.append((Path(path_str), value))
+
+    for target, value in operations:
+        if not target.exists():
+            print(f"El nodo sysfs no existe: {target}", file=sys.stderr)
+            return 4
+        try:
+            target.write_text(f"{value}\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"Error escribiendo {target}: {exc}", file=sys.stderr)
+            return 5
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
