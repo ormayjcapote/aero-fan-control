@@ -26,12 +26,13 @@ ICONS_DIR = Path(__file__).resolve().parent.parent / "assets" / "icons"
 class AeroApplication(Adw.Application):
     """Main Libadwaita / GTK4 application class for Aero."""
 
-    def __init__(self, demo_override: bool = False) -> None:
+    def __init__(self, demo_override: bool = False, lang_override: str | None = None) -> None:
         super().__init__(
             application_id=__app_id__,
             flags=Gio.ApplicationFlags.FLAGS_NONE,
         )
         self.demo_override = demo_override
+        self.lang_override = lang_override
         self._window: AeroWindow | None = None
 
     def do_activate(self) -> None:
@@ -45,6 +46,8 @@ class AeroApplication(Adw.Application):
             config = AeroConfig.load()
             if self.demo_override:
                 config.demo_mode = True
+            if self.lang_override in ("es", "en"):
+                config.language = self.lang_override
             self._window = AeroWindow(self, config)
             self._window.set_icon_name(__app_id__)
         self._window.present()
@@ -106,12 +109,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--daemon",
         action="store_true",
-        help="Ejecutar en modo servicio en segundo plano aplicando la curva guardada.",
+        help="Run in background service mode applying the saved fan curve.",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("es", "en"),
+        default=None,
+        help="Interface language (es = Español, en = English).",
     )
     args, remaining = parser.parse_known_args(argv)
 
     if args.daemon:
         return run_daemon()
 
-    app = AeroApplication(demo_override=args.demo)
+    app = AeroApplication(demo_override=args.demo, lang_override=args.lang)
     return app.run([sys.argv[0], *remaining])

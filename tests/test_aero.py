@@ -12,6 +12,7 @@ from aero import DEVELOPER_PAYPAL_EMAIL, build_paypal_donate_url
 from aero.config import CURVE_PRESETS, AeroConfig
 from aero.curve import CurveController, evaluate_curve
 from aero.hardware import DemoHardwareBackend, LinuxHardwareBackend
+from aero.i18n import STRINGS, tr
 
 HELPER_PATH = Path(__file__).resolve().parent.parent / "scripts" / "aero-helper"
 
@@ -114,15 +115,29 @@ class TestHardwareAndDemo(unittest.TestCase):
     def test_config_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cfg_path = Path(tmp) / "config.json"
-            cfg = AeroConfig(theme="light", active_profile="silent", hysteresis_c=5.0)
-            cfg.set_curve_tuples(CURVE_PRESETS["Silenciosa"])
+            cfg = AeroConfig(theme="light", language="en", active_profile="silent", hysteresis_c=5.0)
+            cfg.set_curve_tuples(CURVE_PRESETS["quiet"])
             cfg.save(cfg_path)
 
             loaded = AeroConfig.load(cfg_path)
             self.assertEqual(loaded.theme, "light")
+            self.assertEqual(loaded.language, "en")
             self.assertEqual(loaded.active_profile, "silent")
             self.assertEqual(loaded.hysteresis_c, 5.0)
-            self.assertEqual(loaded.get_curve_tuples(), CURVE_PRESETS["Silenciosa"])
+            self.assertEqual(loaded.get_curve_tuples(), CURVE_PRESETS["quiet"])
+
+    def test_i18n_spanish_and_english_parity(self) -> None:
+        self.assertEqual(set(STRINGS["es"].keys()), set(STRINGS["en"].keys()))
+        self.assertEqual(tr("es", "profile_silent"), "Silencio")
+        self.assertEqual(tr("en", "profile_silent"), "Silent")
+
+        demo = DemoHardwareBackend()
+        snap_es = demo.read_snapshot(lang="es")
+        snap_en = demo.read_snapshot(lang="en")
+        self.assertEqual(snap_es.fans[0].name, "Ventilador CPU")
+        self.assertEqual(snap_en.fans[0].name, "CPU Fan")
+        self.assertEqual(snap_es.temps[0].label, "CPU Paquete")
+        self.assertEqual(snap_en.temps[0].label, "CPU Package")
 
 
 class TestHelperSecurityAllowlist(unittest.TestCase):
@@ -160,13 +175,14 @@ class TestHelperSecurityAllowlist(unittest.TestCase):
 
     def test_paypal_donation_url_builder(self) -> None:
         self.assertEqual(DEVELOPER_PAYPAL_EMAIL, "ormayjcapote@gmail.com")
-        url_free = build_paypal_donate_url()
+        url_free = build_paypal_donate_url(lang="es")
         self.assertIn("paypal.com/donate/", url_free)
         self.assertIn("ormayjcapote%40gmail.com", url_free)
         self.assertNotIn("amount=", url_free)
 
-        url_fixed = build_paypal_donate_url(5)
+        url_fixed = build_paypal_donate_url(5, lang="en")
         self.assertIn("amount=5", url_fixed)
+        self.assertIn("Donation+to+Aero", url_fixed)
 
 
 if __name__ == "__main__":

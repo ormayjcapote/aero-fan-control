@@ -1,6 +1,6 @@
 # Maintainer: Aero Fan Control for CachyOS
 pkgname=aero-fan-control
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc="Aplicación de control de ventiladores y curvas térmicas con estética Apple para CachyOS Linux"
 arch=('any')

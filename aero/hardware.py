@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from aero.i18n import tr
+
 HWMON_ROOT = Path("/sys/class/hwmon")
 ASUS_POLICY_PATH = Path("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy")
 ACPI_PROFILE_PATH = Path("/sys/firmware/acpi/platform_profile")
@@ -95,42 +97,42 @@ def detect_distro_name() -> str:
     return "CachyOS Linux"
 
 
-def _friendly_fan_name(raw_label: str, chip: str, index: int) -> str:
+def _friendly_fan_name(raw_label: str, chip: str, index: int, lang: str = "es") -> str:
     low = (raw_label or "").lower()
     if "cpu" in low:
-        return "Ventilador CPU"
+        return tr(lang, "fan_cpu")
     if "gpu" in low or chip in ("amdgpu", "nouveau", "nvidia"):
-        return "Ventilador GPU"
+        return tr(lang, "fan_gpu")
     if "mid" in low:
-        return "Ventilador Auxiliar"
+        return tr(lang, "fan_aux")
     if "pump" in low or "aio" in low:
-        return "Bomba Líquida AIO"
+        return tr(lang, "fan_pump")
     if "cha" in low or "sys" in low or "case" in low:
-        return f"Chasis {index}"
+        return tr(lang, "fan_chassis", index=index)
     if raw_label:
         return raw_label.replace("_", " ").title()
-    return f"Ventilador {index} ({chip})"
+    return tr(lang, "fan_generic", index=index, chip=chip)
 
 
-def _classify_sensor(chip: str, label: str) -> Tuple[str, str]:
+def _classify_sensor(chip: str, label: str, lang: str = "es") -> Tuple[str, str]:
     chip_l = chip.lower()
     lbl_l = label.lower()
     if chip_l in ("coretemp", "k10temp", "zenpower", "fam15h_power"):
         if "package" in lbl_l or "tctl" in lbl_l or "tdie" in lbl_l:
-            return "CPU Paquete", "cpu"
+            return tr(lang, "sensor_cpu_pkg"), "cpu"
         return label, "cpu"
     if chip_l in ("amdgpu", "nouveau", "radeon", "nvidia"):
         if "junction" in lbl_l or "hotspot" in lbl_l:
-            return "GPU Hotspot", "gpu"
+            return tr(lang, "sensor_gpu_hotspot"), "gpu"
         if "edge" in lbl_l or not label:
-            return "GPU Núcleo", "gpu"
+            return tr(lang, "sensor_gpu_core"), "gpu"
         return f"GPU {label}", "gpu"
     if "nvme" in chip_l or "drivetemp" in chip_l:
-        return "SSD NVMe" if "composite" in lbl_l or not label else f"SSD {label}", "nvme"
+        return tr(lang, "sensor_nvme") if "composite" in lbl_l or not label else f"SSD {label}", "nvme"
     if chip_l == "acpitz":
-        return "Zona Térmica ACPI", "system"
+        return tr(lang, "sensor_acpi"), "system"
     if chip_l in ("iwlwifi_1", "mt7921", "ath11k"):
-        return "Módulo Wi-Fi", "system"
+        return tr(lang, "sensor_wifi"), "system"
     return label or chip.upper(), "system"
 
 
@@ -171,7 +173,7 @@ class LinuxHardwareBackend:
             )
         return PlatformThermal(backend="none", current_profile="unknown", available_profiles=[])
 
-    def read_snapshot(self) -> TelemetrySnapshot:
+    def read_snapshot(self, lang: str = "es") -> TelemetrySnapshot:
         fans: List[FanInfo] = []
         temps: List[TempSensor] = []
         core_temps: List[float] = []
@@ -229,7 +231,7 @@ class LinuxHardwareBackend:
                     fans.append(
                         FanInfo(
                             id=fan_id,
-                            name=_friendly_fan_name(raw_label, chip, idx),
+                            name=_friendly_fan_name(raw_label, chip, idx, lang=lang),
                             chip=chip,
                             rpm=rpm,
                             max_rpm=max_rpm,
@@ -259,7 +261,7 @@ class LinuxHardwareBackend:
                     fans.append(
                         FanInfo(
                             id=f"{hdir.name}:pwm{idx}",
-                            name=_friendly_fan_name("", chip, idx),
+                            name=_friendly_fan_name("", chip, idx, lang=lang),
                             chip=chip,
                             rpm=int(pct * 32),
                             max_rpm=3200,
@@ -296,7 +298,7 @@ class LinuxHardwareBackend:
                         core_max = core_max or max_c
                         continue
 
-                    friendly, cat = _classify_sensor(chip, raw_label)
+                    friendly, cat = _classify_sensor(chip, raw_label, lang=lang)
                     temps.append(
                         TempSensor(
                             id=f"{hdir.name}:temp{idx}",
@@ -313,7 +315,7 @@ class LinuxHardwareBackend:
             temps.append(
                 TempSensor(
                     id="coretemp:cores_max",
-                    label=f"CPU Núcleos ({len(core_temps)})",
+                    label=tr(lang, "sensor_cpu_cores", count=len(core_temps)),
                     chip="coretemp",
                     temp_c=round(max(core_temps), 1),
                     crit_c=core_crit,
@@ -343,10 +345,11 @@ class LinuxHardwareBackend:
             return HELPER_LOCAL_PATH
         return None
 
-    def write_sysfs_batch(self, operations: List[Tuple[str, str]]) -> Tuple[bool, str]:
+    def write_sysfs_batch(self, operations: List[Tuple[str, str]], lang: str = "es") -> Tuple[bool, str]:
         """Write one or more (sysfs_path, value) pairs directly or via pkexec aero-helper."""
+        en = lang == "en"
         if not operations:
-            return True, "Sin cambios."
+            return True, ("No changes." if en else "Sin cambios.")
 
         # Check if all target files are directly writable (e.g., udev rule or root)
         all_direct = all(os.access(path, os.W_OK) for path, _ in operations)
@@ -354,16 +357,20 @@ class LinuxHardwareBackend:
             try:
                 for path, value in operations:
                     Path(path).write_text(f"{value}\n", encoding="utf-8")
-                return True, "Aplicado directamente al hardware."
+                return True, ("Applied directly to hardware." if en else "Aplicado directamente al hardware.")
             except OSError as exc:
-                return False, f"Error de escritura sysfs: {exc}"
+                return False, (f"sysfs write error: {exc}" if en else f"Error de escritura sysfs: {exc}")
 
         helper = self._helper_executable()
         pkexec = shutil.which("pkexec")
         if not helper or not pkexec:
             return (
                 False,
-                "Se requieren permisos de administrador (pkexec + aero-helper). Ejecuta install.sh o usa el Modo Simulación.",
+                (
+                    "Administrator permission required (pkexec + aero-helper). Run install.sh or use Simulation Mode."
+                    if en
+                    else "Se requieren permisos de administrador (pkexec + aero-helper). Ejecuta install.sh o usa el Modo Simulación."
+                ),
             )
 
         args = [pkexec, str(helper)]
@@ -373,18 +380,29 @@ class LinuxHardwareBackend:
         try:
             proc = subprocess.run(args, capture_output=True, text=True, timeout=30)
             if proc.returncode == 0:
-                return True, "Ajuste aplicado al controlador de hardware."
+                return True, (
+                    "Setting applied to hardware controller."
+                    if en
+                    else "Ajuste aplicado al controlador de hardware."
+                )
             err = (proc.stderr or proc.stdout or "").strip()
             if proc.returncode in (126, 127):
-                return False, "Autenticación cancelada por el usuario."
-            return False, err or f"Error al ejecutar aero-helper (código {proc.returncode})."
+                return False, ("Authentication canceled by user." if en else "Autenticación cancelada por el usuario.")
+            return False, err or (
+                f"Failed to run aero-helper (exit {proc.returncode})."
+                if en
+                else f"Error al ejecutar aero-helper (código {proc.returncode})."
+            )
         except subprocess.TimeoutExpired:
-            return False, "Tiempo de espera agotado en la autorización."
+            return False, ("Authorization timed out." if en else "Tiempo de espera agotado en la autorización.")
         except OSError as exc:
-            return False, f"No se pudo invocar pkexec: {exc}"
+            return False, (f"Could not invoke pkexec: {exc}" if en else f"No se pudo invocar pkexec: {exc}")
 
-    def apply_profile(self, profile: str, fan: Optional[FanInfo], snap: TelemetrySnapshot) -> Tuple[bool, str]:
+    def apply_profile(
+        self, profile: str, fan: Optional[FanInfo], snap: TelemetrySnapshot, lang: str = "es"
+    ) -> Tuple[bool, str]:
         """Apply high-level Apple-style profile ('auto', 'silent', 'balanced', 'performance', 'max')."""
+        en = lang == "en"
         ops: List[Tuple[str, str]] = []
         pt = snap.platform_thermal
 
@@ -407,7 +425,6 @@ class LinuxHardwareBackend:
             elif pt.backend == "acpi" and pt.control_path and "balanced" in pt.available_profiles:
                 ops.append((pt.control_path, "balanced"))
         elif profile in ("silent", "balanced", "performance"):
-            # Return fan from full-speed lock if needed
             if fan and fan.pwm_enable_path and not fan.supports_pwm:
                 ops.append((fan.pwm_enable_path, "2"))
 
@@ -429,11 +446,16 @@ class LinuxHardwareBackend:
                 ops.append((fan.pwm_path, str(pwm_val)))
 
         if not ops:
-            return False, "Este dispositivo no expone controles modificables para el perfil seleccionado."
-        return self.write_sysfs_batch(ops)
+            return False, (
+                "This device does not expose writable controls for the selected profile."
+                if en
+                else "Este dispositivo no expone controles modificables para el perfil seleccionado."
+            )
+        return self.write_sysfs_batch(ops, lang=lang)
 
-    def set_manual_percent(self, fan: FanInfo, percent: float) -> Tuple[bool, str]:
+    def set_manual_percent(self, fan: FanInfo, percent: float, lang: str = "es") -> Tuple[bool, str]:
         """Set exact PWM duty percentage (0..100) for a fan that supports manual PWM."""
+        en = lang == "en"
         clamped = max(0.0, min(100.0, float(percent)))
         if fan.supports_pwm and fan.pwm_path:
             pwm_val = int(round((clamped / 100.0) * 255))
@@ -441,17 +463,24 @@ class LinuxHardwareBackend:
             if fan.pwm_enable_path:
                 ops.append((fan.pwm_enable_path, "1"))
             ops.append((fan.pwm_path, str(pwm_val)))
-            return self.write_sysfs_batch(ops)
+            return self.write_sysfs_batch(ops, lang=lang)
 
-        # Fallback for laptops whose EC only exposes automatic vs full-boost (e.g. asus-nb-wmi)
         if fan.supports_boost and fan.pwm_enable_path:
             if clamped >= 92.0:
-                return self.write_sysfs_batch([(fan.pwm_enable_path, "0")])
+                return self.write_sysfs_batch([(fan.pwm_enable_path, "0")], lang=lang)
             return (
                 False,
-                "El EC de esta laptop solo permite perfiles térmicos y Turbo 100% (sin PWM intermedio).",
+                (
+                    "This laptop EC only supports thermal profiles and 100% Turbo (no intermediate PWM)."
+                    if en
+                    else "El EC de esta laptop solo permite perfiles térmicos y Turbo 100% (sin PWM intermedio)."
+                ),
             )
-        return False, "Este ventilador es de solo lectura en el kernel actual."
+        return False, (
+            "This fan is read-only in the current kernel."
+            if en
+            else "Este ventilador es de solo lectura en el kernel actual."
+        )
 
 
 class DemoHardwareBackend:
@@ -478,7 +507,7 @@ class DemoHardwareBackend:
         self._nvme_temp = 39.0
         self._board_temp = 36.0
 
-    def read_snapshot(self) -> TelemetrySnapshot:
+    def read_snapshot(self, lang: str = "es") -> TelemetrySnapshot:
         t = time.time() - self._start
         # Gentle synthetic workload wave
         load_wave = 0.5 + 0.5 * math.sin(t * 0.28) + 0.2 * math.sin(t * 0.91)
@@ -504,9 +533,9 @@ class DemoHardwareBackend:
             self._fan_actual[fid] += (self._fan_targets[fid] - self._fan_actual[fid]) * 0.35
 
         specs = [
-            ("demo:cpu", "Ventilador CPU", "cachy-ec-pwm", 5400),
-            ("demo:gpu", "Ventilador GPU", "amdgpu-pwm", 3800),
-            ("demo:chassis", "Chasis Frontal", "nct6775-pwm", 2200),
+            ("demo:cpu", tr(lang, "fan_cpu"), "cachy-ec-pwm", 5400),
+            ("demo:gpu", tr(lang, "fan_gpu"), "amdgpu-pwm", 3800),
+            ("demo:chassis", tr(lang, "fan_chassis_front"), "nct6775-pwm", 2200),
         ]
         fans = []
         for fid, name, chip, max_rpm in specs:
@@ -527,10 +556,10 @@ class DemoHardwareBackend:
             )
 
         temps = [
-            TempSensor("demo:cpu_pkg", "CPU Paquete", "coretemp", round(self._cpu_temp, 1), crit_c=100.0, max_c=95.0, category="cpu"),
-            TempSensor("demo:gpu_core", "GPU Núcleo", "amdgpu", round(self._gpu_temp, 1), crit_c=95.0, max_c=88.0, category="gpu"),
-            TempSensor("demo:nvme", "SSD NVMe", "nvme", round(self._nvme_temp, 1), crit_c=82.0, max_c=74.0, category="nvme"),
-            TempSensor("demo:board", "Placa / VRM", "acpitz", round(self._board_temp, 1), crit_c=90.0, max_c=80.0, category="system"),
+            TempSensor("demo:cpu_pkg", tr(lang, "sensor_cpu_pkg"), "coretemp", round(self._cpu_temp, 1), crit_c=100.0, max_c=95.0, category="cpu"),
+            TempSensor("demo:gpu_core", tr(lang, "sensor_gpu_core"), "amdgpu", round(self._gpu_temp, 1), crit_c=95.0, max_c=88.0, category="gpu"),
+            TempSensor("demo:nvme", tr(lang, "sensor_nvme"), "nvme", round(self._nvme_temp, 1), crit_c=82.0, max_c=74.0, category="nvme"),
+            TempSensor("demo:board", tr(lang, "sensor_board_vrm"), "acpitz", round(self._board_temp, 1), crit_c=90.0, max_c=80.0, category="system"),
         ]
         return TelemetrySnapshot(
             timestamp=time.time(),
@@ -546,29 +575,46 @@ class DemoHardwareBackend:
             is_demo=True,
         )
 
-    def apply_profile(self, profile: str, fan: Optional[FanInfo], _snap: TelemetrySnapshot) -> Tuple[bool, str]:
+    def apply_profile(
+        self, profile: str, fan: Optional[FanInfo], _snap: TelemetrySnapshot, lang: str = "es"
+    ) -> Tuple[bool, str]:
         if profile == "auto":
             self._profile = "balanced"
             for fid in self._fan_modes:
                 self._fan_modes[fid] = "auto"
-            return True, "Modo automático activado (Simulación)."
+            return True, (
+                "Auto mode enabled (Simulation)." if lang == "en" else "Modo automático activado (Simulación)."
+            )
         if profile == "max":
             self._profile = "performance"
             for fid in self._fan_modes:
                 self._fan_modes[fid] = "max"
                 self._fan_targets[fid] = 100.0
-            return True, "Velocidad máxima Turbo activada (Simulación)."
+            return True, (
+                "Turbo 100% speed enabled (Simulation)."
+                if lang == "en"
+                else "Velocidad máxima Turbo activada (Simulación)."
+            )
         presets = {"silent": 26.0, "balanced": 50.0, "performance": 78.0}
         if profile in presets:
             self._profile = profile
             for fid in self._fan_modes:
                 self._fan_modes[fid] = "manual"
                 self._fan_targets[fid] = presets[profile]
-            return True, f"Perfil {profile.title()} aplicado (Simulación)."
-        return False, "Perfil desconocido."
+            pname = tr(lang, f"profile_{profile}")
+            return True, (
+                f"{pname} profile applied (Simulation)."
+                if lang == "en"
+                else f"Perfil {pname} aplicado (Simulación)."
+            )
+        return False, ("Unknown profile." if lang == "en" else "Perfil desconocido.")
 
-    def set_manual_percent(self, fan: FanInfo, percent: float) -> Tuple[bool, str]:
+    def set_manual_percent(self, fan: FanInfo, percent: float, lang: str = "es") -> Tuple[bool, str]:
         clamped = max(0.0, min(100.0, float(percent)))
         self._fan_modes[fan.id] = "manual"
         self._fan_targets[fan.id] = clamped
-        return True, f"{fan.name} ajustado a {int(round(clamped))}% (Simulación)."
+        return True, (
+            f"{fan.name} set to {int(round(clamped))}% (Simulation)."
+            if lang == "en"
+            else f"{fan.name} ajustado a {int(round(clamped))}% (Simulación)."
+        )

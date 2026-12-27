@@ -1,0 +1,145 @@
+<p align="center">
+  <img src="assets/icons/org.cachyos.aero-256.png" alt="Aero Fan Control Icon" width="148" height="148" />
+</p>
+
+<h1 align="center">Aero — Fan & Thermal Control for CachyOS Linux</h1>
+
+<p align="center">
+  <strong>Native fan and thermal controller for laptops & desktops on CachyOS Linux, crafted with an Apple macOS Sequoia / Control Center aesthetic.</strong>
+</p>
+
+<p align="center">
+  <strong>Language / Idioma:</strong> <a href="README.md">Español</a> · English (current)
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/CachyOS-Arch%20Linux-0A84FF?style=for-the-badge&logo=archlinux&logoColor=white" alt="CachyOS Linux" />
+  <img src="https://img.shields.io/badge/GTK4%20%2B%20Libadwaita-Native-30D158?style=for-the-badge&logo=gnome&logoColor=white" alt="GTK4 Libadwaita" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-FF9F0A?style=for-the-badge" alt="English and Spanish" />
+  <img src="https://img.shields.io/badge/Version-1.2.0-5AC8FA?style=for-the-badge" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/License-MIT-8E8E93?style=for-the-badge" alt="MIT License" />
+  <a href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux">
+    <img src="https://img.shields.io/badge/PayPal-Support%20the%20Developer-0070BA?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal" />
+  </a>
+</p>
+
+---
+
+## Screenshots
+
+### English Interface (Live `EN / ES` Switch)
+<p align="center">
+  <img src="docs/images/aero-english-mode.png" alt="Aero in English Mode" width="100%" />
+</p>
+
+### Dark Mode (macOS Sequoia)
+<p align="center">
+  <img src="docs/images/aero-dark-mode.png" alt="Aero Dark Mode" width="100%" />
+</p>
+
+### Light Mode (Apple Alabaster)
+<p align="center">
+  <img src="docs/images/aero-light-mode.png" alt="Aero Light Mode" width="100%" />
+</p>
+
+### Real-Time Thermal Sensors (Bento Grid + Sparklines)
+<p align="center">
+  <img src="docs/images/aero-sensors-bento.png" alt="Real-time thermal sensors with sparklines" width="100%" />
+</p>
+
+### Developer Support via PayPal
+<p align="center">
+  <img src="docs/images/aero-donate-paypal.png" alt="PayPal donation modal" width="420" />
+</p>
+
+---
+
+## Key Features
+
+- **Native Bilingual UI (English & Spanish)**:
+  - Auto-detects your system locale (`LANG` / `LC_ALL`) on first launch.
+  - Instant **ES / EN** pill toggle right in the header bar to switch the entire live interface without restarting.
+- **Authentic Apple Visual Aesthetic (GTK4 + Libadwaita + Cairo)**:
+  - Live-switchable **macOS Dark** and **macOS Light** themes.
+  - **Apple-style macOS squircle icon** (brushed anodized aluminum, recessed sapphire chamber, 9-blade metallic turbine, luminous Apple Blue ring) in scalable SVG and PNG (`32px`–`512px`).
+  - **60 FPS animated turbine gauge** rotating proportionally to live fan RPM.
+  - **Segmented thermal profile control**: `Auto`, `Silent`, `Balanced`, `Performance`, and `Max` (100% Turbo).
+  - **Control Center manual PWM slider** with non-blocking asynchronous hardware writes.
+  - **Interactive smart thermal curve editor**: draggable control nodes, presets (*Quiet*, *Balanced*, *Performance*), configurable hysteresis (`2°C` / `3°C` / `5°C`), and automatic emergency thermal override (`≥ 88°C → 100%`).
+  - **Real-time Bento sensor cards** with live sparklines (CPU Package, CPU Cores, GPU, NVMe SSD, ACPI).
+- **Universal Linux / CachyOS Hardware Support**:
+  - Auto-discovers `/sys/class/hwmon/hwmon*` (desktop `nct6775`/`it87`, `amdgpu`, `coretemp`, `k10temp`, `nvme`, `acpitz`), Linux ACPI `/sys/firmware/acpi/platform_profile`, and `asus-nb-wmi` (`throttle_thermal_policy` + `pwm1_enable`).
+  - **Simulation Mode (`--demo`)**: test 3 interactive virtual PWM fans and dynamic thermal physics without root privileges.
+- **Secure by Design (Non-Root GUI)**:
+  - Privileged `sysfs` writes go through `pkexec` + [`scripts/aero-helper`](scripts/aero-helper) with a strict path/value allowlist and Polkit (`auth_admin_keep`) policy.
+
+---
+
+## Requirements on CachyOS / Arch Linux
+
+```bash
+sudo pacman -S python python-gobject python-cairo gtk4 libadwaita polkit
+```
+
+---
+
+## Installation
+
+### Option 1: Quick Installer
+
+```bash
+git clone https://github.com/ormayjcapote/aero-fan-control.git
+cd aero-fan-control
+chmod +x aero-fan-control install.sh scripts/aero-helper
+
+./install.sh            # User install (launcher + desktop entry + Apple icons)
+./install.sh --system   # Optional: system-wide Polkit policy
+```
+
+### Option 2: Native CachyOS / Arch Package (`PKGBUILD`)
+
+```bash
+cd packaging
+makepkg -si
+```
+
+---
+
+## Usage
+
+```bash
+aero-fan-control                # Real hardware (auto locale)
+aero-fan-control --lang en      # Launch in English
+aero-fan-control --lang es      # Launch in Spanish
+aero-fan-control --demo         # Interactive Simulation Mode
+```
+
+### Optional Background Service (`systemd`)
+
+```bash
+sudo systemctl enable --now aero-daemon.service
+```
+
+---
+
+## Automated Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+---
+
+## Support the Developer
+
+If **Aero** helps keep your CachyOS laptop or PC cool and quiet, you can support its development via **PayPal**:
+
+- **PayPal Email**: `ormayjcapote@gmail.com`
+- **Direct Link**: [Donate with PayPal](https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux)
+- Also accessible anytime via the **♥ Donate** button inside the app.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

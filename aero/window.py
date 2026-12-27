@@ -1,4 +1,4 @@
-"""Main Apple-inspired GTK4 / Libadwaita window for Aero Fan Control."""
+"""Main Apple-inspired GTK4 / Libadwaita window for Aero Fan Control (ES & EN)."""
 
 from __future__ import annotations
 
@@ -28,50 +28,47 @@ from aero.hardware import (  # noqa: E402
     TelemetrySnapshot,
     TempSensor,
 )
+from aero.i18n import normalize_language, tr  # noqa: E402
 from aero.styles import DARK_CSS, LIGHT_CSS  # noqa: E402
 from aero.widgets import FanCurveEditorWidget, SparklineWidget, TurbineGaugeWidget  # noqa: E402
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets" / "icons"
 
-PROFILE_DEFS: List[Tuple[str, str]] = [
-    ("auto", "Auto"),
-    ("silent", "Silencio"),
-    ("balanced", "Equilibrado"),
-    ("performance", "Rendimiento"),
-    ("max", "Máximo"),
-]
+PROFILE_KEYS: Tuple[str, ...] = ("auto", "silent", "balanced", "performance", "max")
+PRESET_KEYS: Tuple[str, ...] = ("quiet", "balanced", "performance")
 
 
-def _temp_pill_style(temp_c: float) -> Tuple[str, str]:
+def _temp_pill_style(temp_c: float, lang: str) -> Tuple[str, str]:
     if temp_c >= 80.0:
-        return "Alto", "aero-pill-red"
+        return tr(lang, "temp_high"), "aero-pill-red"
     if temp_c >= 64.0:
-        return "Templado", "aero-pill-orange"
-    return "Óptimo", "aero-pill-green"
+        return tr(lang, "temp_warm"), "aero-pill-orange"
+    return tr(lang, "temp_optimal"), "aero-pill-green"
 
 
-def _mode_label(mode: str, profile: str) -> str:
+def _mode_label(mode: str, profile: str, lang: str) -> str:
     if mode == "max" or profile == "max":
-        return "Turbo 100%"
+        return tr(lang, "mode_max")
     if profile == "curve":
-        return "Curva Activa"
+        return tr(lang, "mode_curve")
     if mode == "manual" or profile == "manual":
-        return "Control Manual"
-    mapping = {
-        "silent": "Perfil Silencio",
-        "balanced": "Perfil Equilibrado",
-        "performance": "Perfil Rendimiento",
-        "auto": "Automático EC",
+        return tr(lang, "mode_manual")
+    key_map = {
+        "silent": "mode_silent",
+        "balanced": "mode_balanced",
+        "performance": "mode_performance",
+        "auto": "mode_auto",
     }
-    return mapping.get(profile, "Automático")
+    return tr(lang, key_map.get(profile, "mode_default"))
 
 
 class AeroWindow(Adw.ApplicationWindow):
-    """Apple macOS Sequoia-aesthetic fan & thermal control window."""
+    """Apple macOS Sequoia-aesthetic fan & thermal control window with live ES/EN i18n."""
 
     def __init__(self, app: Adw.Application, config: AeroConfig) -> None:
-        super().__init__(application=app, title=f"{__app_name__} — Control de Ventiladores")
-        self.set_default_size(1100, 740)
+        config.language = normalize_language(config.language)
+        super().__init__(application=app, title=tr(config.language, "window_title"))
+        self.set_default_size(1120, 740)
         self.set_size_request(860, 600)
         self.add_css_class("aero-window")
 
@@ -93,7 +90,7 @@ class AeroWindow(Adw.ApplicationWindow):
 
         # Dynamic widget maps so we update in-place without flickering
         self._fan_rows: Dict[str, Dict[str, Gtk.Widget]] = {}
-        self._quick_temp_rows: Dict[str, Gtk.Label] = {}
+        self._quick_temp_rows: Dict[str, Dict[str, Gtk.Label]] = {}
         self._sensor_cards: Dict[str, Dict[str, object]] = {}
         self._profile_buttons: Dict[str, Gtk.Button] = {}
         self._preset_buttons: Dict[str, Gtk.Button] = {}
@@ -108,12 +105,20 @@ class AeroWindow(Adw.ApplicationWindow):
 
         self._build_ui()
         self._apply_theme(self.config.theme == "dark")
+        self._apply_language_texts()
 
         # Initial telemetry read + periodic polling
         self._poll_telemetry()
         self._poll_source_id = GLib.timeout_add(self.config.poll_interval_ms, self._poll_telemetry)
 
         self.connect("close-request", self._on_close_request)
+
+    @property
+    def lang(self) -> str:
+        return self.config.language
+
+    def t(self, key: str, **kwargs) -> str:
+        return tr(self.lang, key, **kwargs)
 
     @property
     def backend(self):
@@ -135,7 +140,7 @@ class AeroWindow(Adw.ApplicationWindow):
         title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         title_lbl = Gtk.Label(label=__app_name__)
         title_lbl.add_css_class("aero-card-title")
-        self.header_status_pill = Gtk.Label(label="Hardware")
+        self.header_status_pill = Gtk.Label()
         self.header_status_pill.add_css_class("aero-pill")
         self.header_status_pill.add_css_class("aero-pill-blue")
         title_box.append(title_lbl)
@@ -143,30 +148,32 @@ class AeroWindow(Adw.ApplicationWindow):
         header.set_title_widget(title_box)
 
         # Demo / Hardware mode switch pill
-        self.demo_btn = Gtk.Button(label="Modo Simulación")
+        self.demo_btn = Gtk.Button()
         self.demo_btn.add_css_class("aero-header-btn")
-        self.demo_btn.set_tooltip_text("Alternar entre sensores reales de CachyOS y simulación interactiva de 3 ventiladores PWM")
         self.demo_btn.connect("clicked", self._on_toggle_demo)
         header.pack_start(self.demo_btn)
 
         # Restore Auto button
-        restore_btn = Gtk.Button(label="Restaurar Auto")
-        restore_btn.add_css_class("aero-header-btn")
-        restore_btn.set_tooltip_text("Devolver el control automático de fábrica al EC / kernel")
-        restore_btn.connect("clicked", lambda _b: self._select_profile("auto"))
-        header.pack_end(restore_btn)
+        self.restore_btn = Gtk.Button()
+        self.restore_btn.add_css_class("aero-header-btn")
+        self.restore_btn.connect("clicked", lambda _b: self._select_profile("auto"))
+        header.pack_end(self.restore_btn)
 
         # Theme toggle button (macOS Dark / Light)
-        self.theme_btn = Gtk.Button(label="Claro")
+        self.theme_btn = Gtk.Button()
         self.theme_btn.add_css_class("aero-header-btn")
-        self.theme_btn.set_tooltip_text("Cambiar apariencia macOS Claro / Oscuro")
         self.theme_btn.connect("clicked", self._on_toggle_theme)
         header.pack_end(self.theme_btn)
 
+        # Live Language Switcher Pill (ES / EN)
+        self.lang_btn = Gtk.Button()
+        self.lang_btn.add_css_class("aero-header-btn")
+        self.lang_btn.connect("clicked", self._on_toggle_language)
+        header.pack_end(self.lang_btn)
+
         # Apple-style subtle Donate button in header
-        self.donate_btn = Gtk.Button(label="♥ Donar")
+        self.donate_btn = Gtk.Button()
         self.donate_btn.add_css_class("aero-donate-btn")
-        self.donate_btn.set_tooltip_text(f"Apoyar al desarrollador vía PayPal ({DEVELOPER_PAYPAL_EMAIL})")
         self.donate_btn.connect("clicked", lambda _b: self.show_donate_dialog())
         header.pack_end(self.donate_btn)
 
@@ -182,8 +189,6 @@ class AeroWindow(Adw.ApplicationWindow):
         sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         sidebar.add_css_class("aero-sidebar")
         sidebar.set_size_request(268, -1)
-        sidebar.set_margin_top(0)
-        sidebar.set_margin_bottom(0)
         sidebar_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         sidebar_inner.set_margin_top(18)
         sidebar_inner.set_margin_bottom(16)
@@ -206,25 +211,25 @@ class AeroWindow(Adw.ApplicationWindow):
         brand_text.set_valign(Gtk.Align.CENTER)
         b_title = Gtk.Label(label=__app_name__, xalign=0.0)
         b_title.add_css_class("aero-brand-title")
-        b_sub = Gtk.Label(label=f"Control Térmico · v{__version__}", xalign=0.0)
-        b_sub.add_css_class("aero-brand-sub")
+        self.brand_sub_lbl = Gtk.Label(xalign=0.0)
+        self.brand_sub_lbl.add_css_class("aero-brand-sub")
         brand_text.append(b_title)
-        brand_text.append(b_sub)
+        brand_text.append(self.brand_sub_lbl)
         brand_row.append(brand_text)
         sidebar_inner.append(brand_row)
 
         # Fans section
-        fans_hdr = Gtk.Label(label="VENTILADORES", xalign=0.0)
-        fans_hdr.add_css_class("aero-section-label")
-        sidebar_inner.append(fans_hdr)
+        self.fans_hdr_lbl = Gtk.Label(xalign=0.0)
+        self.fans_hdr_lbl.add_css_class("aero-section-label")
+        sidebar_inner.append(self.fans_hdr_lbl)
 
         self.fans_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         sidebar_inner.append(self.fans_list_box)
 
         # Quick thermal summary in sidebar
-        temps_hdr = Gtk.Label(label="RESUMEN TÉRMICO", xalign=0.0)
-        temps_hdr.add_css_class("aero-section-label")
-        sidebar_inner.append(temps_hdr)
+        self.temps_hdr_lbl = Gtk.Label(xalign=0.0)
+        self.temps_hdr_lbl.add_css_class("aero-section-label")
+        sidebar_inner.append(self.temps_hdr_lbl)
 
         self.quick_temps_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.quick_temps_box.set_margin_start(6)
@@ -243,18 +248,18 @@ class AeroWindow(Adw.ApplicationWindow):
         self.sys_distro_lbl.add_css_class("aero-fan-row-name")
         self.sys_kernel_lbl = Gtk.Label(label="Kernel —", xalign=0.0)
         self.sys_kernel_lbl.add_css_class("aero-fan-row-meta")
-        self.sys_kernel_lbl.set_ellipsize(3)  # PANGO_ELLIPSIZE_END
-        self.sys_driver_lbl = Gtk.Label(label="Driver —", xalign=0.0)
+        self.sys_kernel_lbl.set_ellipsize(3)
+        self.sys_driver_lbl = Gtk.Label(label="", xalign=0.0)
         self.sys_driver_lbl.add_css_class("aero-fan-row-meta")
         sys_card.append(self.sys_distro_lbl)
         sys_card.append(self.sys_kernel_lbl)
         sys_card.append(self.sys_driver_lbl)
 
-        sidebar_donate_btn = Gtk.Button(label="♥ Apoyar por PayPal")
-        sidebar_donate_btn.add_css_class("aero-donate-btn")
-        sidebar_donate_btn.set_margin_top(6)
-        sidebar_donate_btn.connect("clicked", lambda _b: self.show_donate_dialog())
-        sys_card.append(sidebar_donate_btn)
+        self.sidebar_donate_btn = Gtk.Button()
+        self.sidebar_donate_btn.add_css_class("aero-donate-btn")
+        self.sidebar_donate_btn.set_margin_top(6)
+        self.sidebar_donate_btn.connect("clicked", lambda _b: self.show_donate_dialog())
+        sys_card.append(self.sidebar_donate_btn)
 
         sidebar_inner.append(sys_card)
 
@@ -289,10 +294,10 @@ class AeroWindow(Adw.ApplicationWindow):
 
         # Top row: Fan title + status pill
         hero_top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self.hero_fan_name = Gtk.Label(label="Ventilador CPU", xalign=0.0)
+        self.hero_fan_name = Gtk.Label(xalign=0.0)
         self.hero_fan_name.add_css_class("aero-card-title")
         self.hero_fan_name.set_hexpand(True)
-        self.hero_mode_pill = Gtk.Label(label="Automático")
+        self.hero_mode_pill = Gtk.Label()
         self.hero_mode_pill.add_css_class("aero-pill")
         self.hero_mode_pill.add_css_class("aero-pill-blue")
         hero_top.append(self.hero_fan_name)
@@ -322,8 +327,8 @@ class AeroWindow(Adw.ApplicationWindow):
         seg_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
         seg_box.add_css_class("aero-segmented")
         seg_box.set_homogeneous(True)
-        for key, label in PROFILE_DEFS:
-            btn = Gtk.Button(label=label)
+        for key in PROFILE_KEYS:
+            btn = Gtk.Button()
             btn.add_css_class("aero-seg-btn")
             btn.connect("clicked", lambda _b, k=key: self._select_profile(k))
             seg_box.append(btn)
@@ -333,13 +338,13 @@ class AeroWindow(Adw.ApplicationWindow):
         # Apple Control Center Manual PWM Slider
         slider_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         slider_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        s_lbl = Gtk.Label(label="Velocidad Manual (PWM)", xalign=0.0)
-        s_lbl.add_css_class("aero-card-subtitle")
-        s_lbl.set_hexpand(True)
+        self.manual_pwm_lbl = Gtk.Label(xalign=0.0)
+        self.manual_pwm_lbl.add_css_class("aero-card-subtitle")
+        self.manual_pwm_lbl.set_hexpand(True)
         self.slider_val_lbl = Gtk.Label(label=f"{self.config.manual_percent}%", xalign=1.0)
         self.slider_val_lbl.add_css_class("aero-fan-row-name")
         self.slider_val_lbl.add_css_class("tabular")
-        slider_hdr.append(s_lbl)
+        slider_hdr.append(self.manual_pwm_lbl)
         slider_hdr.append(self.slider_val_lbl)
         slider_box.append(slider_hdr)
 
@@ -350,11 +355,7 @@ class AeroWindow(Adw.ApplicationWindow):
         self.manual_scale.connect("value-changed", self._on_slider_changed)
         slider_box.append(self.manual_scale)
 
-        self.ec_notice_lbl = Gtk.Label(
-            label="Este controlador EC gestiona perfiles térmicos y Turbo 100%. Activa Modo Simulación para probar PWM libre.",
-            xalign=0.0,
-            wrap=True,
-        )
+        self.ec_notice_lbl = Gtk.Label(xalign=0.0, wrap=True)
         self.ec_notice_lbl.add_css_class("aero-info-banner")
         self.ec_notice_lbl.set_visible(False)
         slider_box.append(self.ec_notice_lbl)
@@ -369,19 +370,16 @@ class AeroWindow(Adw.ApplicationWindow):
         curve_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         c_title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         c_title_box.set_hexpand(True)
-        c_title = Gtk.Label(label="Curva Térmica Inteligente", xalign=0.0)
-        c_title.add_css_class("aero-card-title")
-        c_sub = Gtk.Label(
-            label="Arrastra los nodos para diseñar la respuesta acústica del ventilador",
-            xalign=0.0,
-        )
-        c_sub.add_css_class("aero-card-subtitle")
-        c_title_box.append(c_title)
-        c_title_box.append(c_sub)
+        self.curve_title_lbl = Gtk.Label(xalign=0.0)
+        self.curve_title_lbl.add_css_class("aero-card-title")
+        self.curve_sub_lbl = Gtk.Label(xalign=0.0)
+        self.curve_sub_lbl.add_css_class("aero-card-subtitle")
+        c_title_box.append(self.curve_title_lbl)
+        c_title_box.append(self.curve_sub_lbl)
         curve_hdr.append(c_title_box)
 
         # Sensor selector dropdown
-        self.sensor_dropdown = Gtk.DropDown.new_from_strings(["CPU Paquete"])
+        self.sensor_dropdown = Gtk.DropDown.new_from_strings([self.t("sensor_cpu_pkg")])
         self.sensor_dropdown.set_valign(Gtk.Align.CENTER)
         self.sensor_dropdown.connect("notify::selected", self._on_curve_sensor_changed)
         curve_hdr.append(self.sensor_dropdown)
@@ -389,13 +387,13 @@ class AeroWindow(Adw.ApplicationWindow):
         # Active Curve Switch
         sw_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         sw_box.set_valign(Gtk.Align.CENTER)
-        sw_lbl = Gtk.Label(label="Activar")
-        sw_lbl.add_css_class("aero-card-subtitle")
+        self.curve_enable_lbl = Gtk.Label()
+        self.curve_enable_lbl.add_css_class("aero-card-subtitle")
         self.curve_switch = Gtk.Switch()
         self.curve_switch.add_css_class("aero-switch")
         self.curve_switch.set_active(self.config.curve_enabled)
         self.curve_switch.connect("state-set", self._on_curve_switch)
-        sw_box.append(sw_lbl)
+        sw_box.append(self.curve_enable_lbl)
         sw_box.append(self.curve_switch)
         curve_hdr.append(sw_box)
         curve_card.append(curve_hdr)
@@ -410,21 +408,21 @@ class AeroWindow(Adw.ApplicationWindow):
         # Curve footer: Presets + Hysteresis + Thermal Safety indicator
         curve_footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         presets_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        for preset_name in CURVE_PRESETS:
-            pbtn = Gtk.Button(label=preset_name)
+        for preset_key in PRESET_KEYS:
+            pbtn = Gtk.Button()
             pbtn.add_css_class("aero-chip-btn")
-            pbtn.connect("clicked", lambda _b, n=preset_name: self._apply_curve_preset(n))
+            pbtn.connect("clicked", lambda _b, k=preset_key: self._apply_curve_preset(k))
             presets_box.append(pbtn)
-            self._preset_buttons[preset_name] = pbtn
+            self._preset_buttons[preset_key] = pbtn
         curve_footer.append(presets_box)
 
         f_spacer = Gtk.Box()
         f_spacer.set_hexpand(True)
         curve_footer.append(f_spacer)
 
-        hyst_lbl = Gtk.Label(label="Histéresis:")
-        hyst_lbl.add_css_class("aero-card-subtitle")
-        curve_footer.append(hyst_lbl)
+        self.hyst_lbl = Gtk.Label()
+        self.hyst_lbl.add_css_class("aero-card-subtitle")
+        curve_footer.append(self.hyst_lbl)
 
         for hv in (2.0, 3.0, 5.0):
             hb = Gtk.Button(label=f"{int(hv)}°C")
@@ -435,17 +433,17 @@ class AeroWindow(Adw.ApplicationWindow):
             curve_footer.append(hb)
             self._hyst_buttons[hv] = hb
 
-        safety_pill = Gtk.Label(label=f"Protección ≥ {int(self.config.emergency_temp_c)}°C")
-        safety_pill.add_css_class("aero-pill")
-        safety_pill.add_css_class("aero-pill-red")
-        curve_footer.append(safety_pill)
+        self.safety_pill = Gtk.Label()
+        self.safety_pill.add_css_class("aero-pill")
+        self.safety_pill.add_css_class("aero-pill-red")
+        curve_footer.append(self.safety_pill)
 
         curve_card.append(curve_footer)
 
         # 3) THERMAL SENSORS BENTO GRID
-        sens_hdr = Gtk.Label(label="SENSORES TÉRMICOS EN TIEMPO REAL", xalign=0.0)
-        sens_hdr.add_css_class("aero-section-label")
-        main_col.append(sens_hdr)
+        self.sensors_hdr_lbl = Gtk.Label(xalign=0.0)
+        self.sensors_hdr_lbl.add_css_class("aero-section-label")
+        main_col.append(self.sensors_hdr_lbl)
 
         self.sensors_flow = Gtk.FlowBox()
         self.sensors_flow.set_selection_mode(Gtk.SelectionMode.NONE)
@@ -457,7 +455,58 @@ class AeroWindow(Adw.ApplicationWindow):
         main_col.append(self.sensors_flow)
 
         self._refresh_profile_buttons()
+
+    def _apply_language_texts(self) -> None:
+        """Apply current language ('es' or 'en') to every UI label, button, and tooltip."""
+        self.set_title(self.t("window_title"))
+        self.brand_sub_lbl.set_label(self.t("brand_subtitle", version=__version__))
+
+        self.demo_btn.set_tooltip_text(self.t("tip_demo"))
         self._refresh_demo_button()
+
+        self.restore_btn.set_label(self.t("btn_restore_auto"))
+        self.restore_btn.set_tooltip_text(self.t("tip_restore_auto"))
+
+        self.theme_btn.set_label(
+            self.t("btn_theme_light") if self.config.theme == "dark" else self.t("btn_theme_dark")
+        )
+        self.theme_btn.set_tooltip_text(self.t("tip_theme"))
+
+        self.lang_btn.set_label(self.t("btn_lang_switch"))
+        self.lang_btn.set_tooltip_text(self.t("tip_lang"))
+
+        self.donate_btn.set_label(self.t("btn_donate_header"))
+        self.donate_btn.set_tooltip_text(self.t("tip_donate", email=DEVELOPER_PAYPAL_EMAIL))
+        self.sidebar_donate_btn.set_label(self.t("btn_donate_sidebar"))
+
+        self.fans_hdr_lbl.set_label(self.t("sec_fans"))
+        self.temps_hdr_lbl.set_label(self.t("sec_thermal_summary"))
+        self.sensors_hdr_lbl.set_label(self.t("sec_sensors_realtime"))
+
+        for key, btn in self._profile_buttons.items():
+            btn.set_label(self.t(f"profile_{key}"))
+
+        self.manual_pwm_lbl.set_label(self.t("manual_pwm_label"))
+        self.ec_notice_lbl.set_label(self.t("ec_notice"))
+
+        self.curve_title_lbl.set_label(self.t("curve_title"))
+        self.curve_sub_lbl.set_label(self.t("curve_subtitle"))
+        self.curve_enable_lbl.set_label(self.t("curve_enable"))
+
+        for key, btn in self._preset_buttons.items():
+            btn.set_label(self.t(f"preset_{key}"))
+
+        self.hyst_lbl.set_label(self.t("hysteresis_label"))
+        self.safety_pill.set_label(self.t("safety_pill", temp=int(self.config.emergency_temp_c)))
+
+    def _on_toggle_language(self, _btn: Gtk.Button) -> None:
+        self.config.language = "en" if self.config.language == "es" else "es"
+        self.config.save()
+        self._apply_language_texts()
+        # Force dropdown labels to refresh in the new language
+        self._sensor_ids_in_dropdown.clear()
+        self._poll_telemetry()
+        self._show_toast(self.t("toast_lang_changed"))
 
     def _apply_theme(self, dark: bool) -> None:
         self.config.theme = "dark" if dark else "light"
@@ -467,7 +516,7 @@ class AeroWindow(Adw.ApplicationWindow):
         )
         css = DARK_CSS if dark else LIGHT_CSS
         self._css_provider.load_from_string(css)
-        self.theme_btn.set_label("Claro" if dark else "Oscuro")
+        self.theme_btn.set_label(self.t("btn_theme_light") if dark else self.t("btn_theme_dark"))
         self.turbine_gauge.set_theme(dark)
         self.curve_editor.set_theme(dark)
         for info in self._sensor_cards.values():
@@ -485,7 +534,7 @@ class AeroWindow(Adw.ApplicationWindow):
         dialog = Adw.Window(
             transient_for=self,
             modal=True,
-            title="Apoyar a Aero",
+            title=self.t("donate_window_title"),
             resizable=False,
         )
         dialog.set_default_size(430, -1)
@@ -497,7 +546,7 @@ class AeroWindow(Adw.ApplicationWindow):
         hdr = Adw.HeaderBar()
         hdr.add_css_class("aero-header")
         hdr.set_show_end_title_buttons(True)
-        hdr.set_title_widget(Gtk.Label(label="Donar al desarrollador"))
+        hdr.set_title_widget(Gtk.Label(label=self.t("donate_header")))
         outer.append(hdr)
 
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -507,7 +556,6 @@ class AeroWindow(Adw.ApplicationWindow):
         body.set_margin_end(24)
         outer.append(body)
 
-        # App icon + title centered (Apple sheet style)
         icon_path = ASSETS_DIR / "org.cachyos.aero-128.png"
         if icon_path.exists():
             icon_img = Gtk.Image.new_from_file(str(icon_path))
@@ -515,13 +563,13 @@ class AeroWindow(Adw.ApplicationWindow):
             icon_img.set_halign(Gtk.Align.CENTER)
             body.append(icon_img)
 
-        title = Gtk.Label(label="Apoya el desarrollo de Aero")
+        title = Gtk.Label(label=self.t("donate_heading"))
         title.add_css_class("aero-brand-title")
         title.set_halign(Gtk.Align.CENTER)
         body.append(title)
 
         desc = Gtk.Label(
-            label="Si Aero te ayuda a mantener tu equipo en CachyOS fresco y silencioso, puedes invitar un café al desarrollador mediante PayPal.",
+            label=self.t("donate_desc"),
             wrap=True,
             justify=Gtk.Justification.CENTER,
         )
@@ -529,13 +577,12 @@ class AeroWindow(Adw.ApplicationWindow):
         desc.set_max_width_chars(44)
         body.append(desc)
 
-        # Suggested amount Apple segmented control
         selected_amount: List[Optional[int]] = [5]
         amount_options: List[Tuple[Optional[int], str]] = [
             (3, "$3"),
             (5, "$5"),
             (10, "$10"),
-            (None, "Libre"),
+            (None, self.t("donate_amount_free")),
         ]
         amt_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
         amt_bar.add_css_class("aero-segmented")
@@ -560,13 +607,12 @@ class AeroWindow(Adw.ApplicationWindow):
             amt_buttons.append((opt_val, btn))
         body.append(amt_bar)
 
-        # PayPal account email box with 1-click Copy button
         paypal_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         paypal_row.add_css_class("aero-paypal-box")
 
         email_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         email_col.set_hexpand(True)
-        pp_lbl = Gtk.Label(label="Cuenta PayPal", xalign=0.0)
+        pp_lbl = Gtk.Label(label=self.t("donate_paypal_label"), xalign=0.0)
         pp_lbl.add_css_class("aero-brand-sub")
         pp_email = Gtk.Label(label=DEVELOPER_PAYPAL_EMAIL, xalign=0.0, selectable=True)
         pp_email.add_css_class("aero-mono")
@@ -578,32 +624,30 @@ class AeroWindow(Adw.ApplicationWindow):
             display = Gdk.Display.get_default()
             if display is not None:
                 display.get_clipboard().set(DEVELOPER_PAYPAL_EMAIL)
-            self._show_toast(f"Copiado: {DEVELOPER_PAYPAL_EMAIL}")
+            self._show_toast(self.t("toast_copied", email=DEVELOPER_PAYPAL_EMAIL))
 
-        copy_btn = Gtk.Button(label="Copiar")
+        copy_btn = Gtk.Button(label=self.t("donate_copy"))
         copy_btn.add_css_class("aero-chip-btn")
         copy_btn.set_valign(Gtk.Align.CENTER)
         copy_btn.connect("clicked", _copy_email)
         paypal_row.append(copy_btn)
         body.append(paypal_row)
 
-        # Primary Apple Blue CTA: Open PayPal in browser
         def _open_paypal(_btn: Gtk.Button) -> None:
-            url = build_paypal_donate_url(selected_amount[0])
+            url = build_paypal_donate_url(selected_amount[0], lang=self.lang)
             try:
                 launcher = Gtk.UriLauncher.new(url)
                 launcher.launch(dialog, None, None, None)
             except Exception:
                 webbrowser.open(url)
-            self._show_toast("Abriendo PayPal en tu navegador… ¡Gracias por tu apoyo!")
+            self._show_toast(self.t("toast_opening_paypal"))
             dialog.close()
 
-        cta_btn = Gtk.Button(label="Donar con PayPal")
+        cta_btn = Gtk.Button(label=self.t("donate_cta"))
         cta_btn.add_css_class("aero-primary-btn")
         cta_btn.connect("clicked", _open_paypal)
         body.append(cta_btn)
 
-        # Close on Escape key
         key_ctrl = Gtk.EventControllerKey.new()
         key_ctrl.connect(
             "key-pressed",
@@ -621,12 +665,12 @@ class AeroWindow(Adw.ApplicationWindow):
     def _refresh_demo_button(self) -> None:
         if self.config.demo_mode:
             self.demo_btn.add_css_class("demo-active")
-            self.demo_btn.set_label("Simulación Activa")
-            self.header_status_pill.set_label("Simulación")
+            self.demo_btn.set_label(self.t("btn_demo_on"))
+            self.header_status_pill.set_label(self.t("status_demo"))
         else:
             self.demo_btn.remove_css_class("demo-active")
-            self.demo_btn.set_label("Modo Simulación")
-            self.header_status_pill.set_label("Hardware Real")
+            self.demo_btn.set_label(self.t("btn_demo_off"))
+            self.header_status_pill.set_label(self.t("status_real"))
 
     def _on_toggle_demo(self, _btn: Gtk.Button) -> None:
         self.config.demo_mode = not self.config.demo_mode
@@ -635,11 +679,7 @@ class AeroWindow(Adw.ApplicationWindow):
         self._refresh_demo_button()
         self.config.save()
         self._poll_telemetry()
-        self._show_toast(
-            "Modo Simulación activado (3 ventiladores PWM interactivos)."
-            if self.config.demo_mode
-            else "Conectado a los sensores reales de CachyOS."
-        )
+        self._show_toast(self.t("toast_demo_on") if self.config.demo_mode else self.t("toast_demo_off"))
 
     def _clear_dynamic_lists(self) -> None:
         for child_map in (self._fan_rows, self._quick_temp_rows, self._sensor_cards):
@@ -717,11 +757,12 @@ class AeroWindow(Adw.ApplicationWindow):
         fan = self._get_selected_fan()
         snap = self._snapshot
         backend = self.backend
+        cur_lang = self.lang
 
         def _done(ok: bool, msg: str) -> None:
-            self._show_toast(msg if ok else f"Aviso: {msg}", timeout=4)
+            self._show_toast(msg if ok else self.t("toast_warning", msg=msg), timeout=4)
 
-        self._run_backend_async(lambda: backend.apply_profile(profile, fan, snap), _done)
+        self._run_backend_async(lambda: backend.apply_profile(profile, fan, snap, lang=cur_lang), _done)
 
     def _on_slider_changed(self, scale: Gtk.Scale) -> None:
         val = int(round(scale.get_value()))
@@ -749,12 +790,13 @@ class AeroWindow(Adw.ApplicationWindow):
         self.config.save()
 
         backend = self.backend
+        cur_lang = self.lang
 
         def _done(ok: bool, msg: str) -> None:
             if not ok or not self.config.demo_mode:
                 self._show_toast(msg, timeout=3)
 
-        self._run_backend_async(lambda: backend.set_manual_percent(fan, float(val)), _done)
+        self._run_backend_async(lambda: backend.set_manual_percent(fan, float(val), lang=cur_lang), _done)
         return False
 
     def _on_curve_edited(self, new_points: List[Tuple[float, float]]) -> None:
@@ -763,17 +805,17 @@ class AeroWindow(Adw.ApplicationWindow):
         for btn in self._preset_buttons.values():
             btn.remove_css_class("active")
 
-    def _apply_curve_preset(self, preset_name: str) -> None:
-        pts = CURVE_PRESETS[preset_name]
+    def _apply_curve_preset(self, preset_key: str) -> None:
+        pts = CURVE_PRESETS[preset_key]
         self.config.set_curve_tuples(pts)
         self.curve_editor.set_points(pts)
         self.config.save()
-        for name, btn in self._preset_buttons.items():
-            if name == preset_name:
+        for key, btn in self._preset_buttons.items():
+            if key == preset_key:
                 btn.add_css_class("active")
             else:
                 btn.remove_css_class("active")
-        self._show_toast(f"Curva «{preset_name}» cargada.")
+        self._show_toast(self.t("toast_curve_loaded", name=self.t(f"preset_{preset_key}")))
 
     def _set_hysteresis(self, val: float) -> None:
         self.config.hysteresis_c = val
@@ -794,10 +836,7 @@ class AeroWindow(Adw.ApplicationWindow):
     def _on_curve_switch(self, _switch: Gtk.Switch, state: bool) -> bool:
         fan = self._get_selected_fan()
         if state and fan and not fan.supports_pwm and not self.config.demo_mode:
-            self._show_toast(
-                "El EC de esta laptop no expone PWM continuo. Usa los perfiles o prueba el Modo Simulación.",
-                timeout=4,
-            )
+            self._show_toast(self.t("toast_curve_ec_only"), timeout=4)
             self.curve_switch.set_active(False)
             return True
 
@@ -806,7 +845,7 @@ class AeroWindow(Adw.ApplicationWindow):
             self.config.active_profile = "curve"
             self.curve_ctrl.reset()
             self._last_curve_applied_pct = None
-            self._show_toast("Curva térmica inteligente activada.")
+            self._show_toast(self.t("toast_curve_enabled"))
         else:
             self.config.active_profile = "auto"
         self._refresh_profile_buttons()
@@ -827,15 +866,13 @@ class AeroWindow(Adw.ApplicationWindow):
     def _sync_fan_sidebar(self, fans: List[FanInfo]) -> None:
         if not fans:
             if "empty" not in self._fan_rows:
-                empty_lbl = Gtk.Label(
-                    label="Sin ventiladores hwmon detectados.\nPrueba el Modo Simulación.",
-                    xalign=0.0,
-                    wrap=True,
-                )
+                empty_lbl = Gtk.Label(label=self.t("no_fans_sidebar"), xalign=0.0, wrap=True)
                 empty_lbl.add_css_class("aero-card-subtitle")
                 empty_lbl.set_margin_start(6)
                 self.fans_list_box.append(empty_lbl)
                 self._fan_rows["empty"] = {"box": empty_lbl}
+            else:
+                self._fan_rows["empty"]["box"].set_label(self.t("no_fans_sidebar"))
             return
 
         if "empty" in self._fan_rows:
@@ -872,14 +909,19 @@ class AeroWindow(Adw.ApplicationWindow):
                 row.append(left)
                 row.append(pct_pill)
                 self.fans_list_box.append(row)
-                self._fan_rows[fan.id] = {"box": row, "meta": meta_lbl, "pill": pct_pill}
+                self._fan_rows[fan.id] = {
+                    "box": row,
+                    "name": name_lbl,
+                    "meta": meta_lbl,
+                    "pill": pct_pill,
+                }
 
             widgets = self._fan_rows[fan.id]
+            widgets["name"].set_label(fan.name)
             widgets["meta"].set_label(f"{fan.rpm:,} RPM · {fan.chip}")
             widgets["pill"].set_label(f"{int(round(fan.percent))}%")
 
     def _sync_sensors(self, temps: List[TempSensor]) -> None:
-        # Update dropdown items once when sensor list changes
         ids = [s.id for s in temps]
         if ids and ids != self._sensor_ids_in_dropdown:
             self._sensor_ids_in_dropdown = ids
@@ -891,7 +933,6 @@ class AeroWindow(Adw.ApplicationWindow):
                 self.sensor_dropdown.set_selected(0)
 
         for sensor in temps:
-            # Sidebar compact quick temp row
             if sensor.id not in self._quick_temp_rows:
                 qrow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
                 qlbl = Gtk.Label(label=sensor.label, xalign=0.0)
@@ -903,10 +944,10 @@ class AeroWindow(Adw.ApplicationWindow):
                 qrow.append(qlbl)
                 qrow.append(qval)
                 self.quick_temps_box.append(qrow)
-                self._quick_temp_rows[sensor.id] = qval
-            self._quick_temp_rows[sensor.id].set_label(f"{sensor.temp_c:.1f}°C")
+                self._quick_temp_rows[sensor.id] = {"lbl": qlbl, "val": qval}
+            self._quick_temp_rows[sensor.id]["lbl"].set_label(sensor.label)
+            self._quick_temp_rows[sensor.id]["val"].set_label(f"{sensor.temp_c:.1f}°C")
 
-            # Bento sensor card with live Cairo sparkline
             if sensor.id not in self._sensor_cards:
                 card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
                 card.add_css_class("aero-card-compact")
@@ -916,7 +957,7 @@ class AeroWindow(Adw.ApplicationWindow):
                 t_lbl.add_css_class("aero-fan-row-name")
                 t_lbl.set_hexpand(True)
 
-                pill = Gtk.Label(label="Óptimo")
+                pill = Gtk.Label()
                 pill.add_css_class("aero-pill")
                 pill.add_css_class("aero-pill-green")
                 top.append(t_lbl)
@@ -928,8 +969,7 @@ class AeroWindow(Adw.ApplicationWindow):
                 val_lbl.add_css_class("aero-temp-big")
                 val_lbl.set_hexpand(True)
 
-                meta_txt = f"Máx {int(sensor.crit_c)}°C" if sensor.crit_c else sensor.chip
-                meta_lbl = Gtk.Label(label=meta_txt, xalign=1.0)
+                meta_lbl = Gtk.Label(xalign=1.0)
                 meta_lbl.add_css_class("aero-card-subtitle")
                 meta_lbl.set_valign(Gtk.Align.END)
                 meta_lbl.set_margin_bottom(5)
@@ -943,15 +983,22 @@ class AeroWindow(Adw.ApplicationWindow):
 
                 self.sensors_flow.append(card)
                 self._sensor_cards[sensor.id] = {
+                    "title": t_lbl,
                     "val": val_lbl,
+                    "meta": meta_lbl,
                     "pill": pill,
                     "spark": spark,
                     "pill_cls": "aero-pill-green",
                 }
 
             entry = self._sensor_cards[sensor.id]
+            entry["title"].set_label(sensor.label)
             entry["val"].set_label(f"{sensor.temp_c:.1f}°C")
-            status_txt, status_cls = _temp_pill_style(sensor.temp_c)
+            meta_txt = (
+                self.t("sensor_max_crit", crit=int(sensor.crit_c)) if sensor.crit_c else sensor.chip
+            )
+            entry["meta"].set_label(meta_txt)
+            status_txt, status_cls = _temp_pill_style(sensor.temp_c, self.lang)
             pill = entry["pill"]
             pill.set_label(status_txt)
             if entry["pill_cls"] != status_cls:
@@ -963,41 +1010,43 @@ class AeroWindow(Adw.ApplicationWindow):
     def _update_hero(self, snap: TelemetrySnapshot) -> None:
         fan = self._get_selected_fan()
         if not fan:
-            self.hero_fan_name.set_label("Sin ventilador detectado")
+            self.hero_fan_name.set_label(self.t("no_fan_hero"))
             self.hero_rpm_lbl.set_label("—")
             self.turbine_gauge.set_telemetry(0, 0, False)
             return
 
         self.hero_fan_name.set_label(fan.name)
         self.hero_rpm_lbl.set_label(f"{fan.rpm:,}")
-        self.hero_chip_lbl.set_label(f"{fan.chip} · máx ~{fan.max_rpm:,} RPM")
+        self.hero_chip_lbl.set_label(self.t("chip_max_rpm", chip=fan.chip, max_rpm=fan.max_rpm))
 
-        mode_txt = _mode_label(fan.mode, self.config.active_profile)
+        mode_txt = _mode_label(fan.mode, self.config.active_profile, self.lang)
         self.hero_mode_pill.set_label(mode_txt)
 
         self.turbine_gauge.set_telemetry(fan.rpm, fan.percent, self.curve_ctrl.emergency_active)
 
-        # Update slider silently unless user is manually dragging
         if self._slider_debounce_id is None and self.config.active_profile != "manual":
             self._slider_guard = True
             self.manual_scale.set_value(round(fan.percent))
             self._slider_guard = False
 
-        # Enable or annotate slider depending on hardware PWM capability
         can_pwm = fan.supports_pwm or self.config.demo_mode
         self.manual_scale.set_sensitive(can_pwm)
         self.ec_notice_lbl.set_visible(not can_pwm)
 
     def _poll_telemetry(self) -> bool:
-        snap = self.backend.read_snapshot()
+        snap = self.backend.read_snapshot(lang=self.lang)
         self._snapshot = snap
 
         self.sys_distro_lbl.set_label(snap.distro_name)
         self.sys_kernel_lbl.set_label(f"Kernel {snap.kernel_release}")
         driver_desc = (
-            "Simulador PWM Interactivo"
+            self.t("driver_sim")
             if snap.is_demo
-            else (f"Térmica: {snap.platform_thermal.backend}" if snap.platform_thermal.backend != "none" else "Térmica: Linux hwmon")
+            else (
+                self.t("driver_backend", backend=snap.platform_thermal.backend)
+                if snap.platform_thermal.backend != "none"
+                else self.t("driver_hwmon")
+            )
         )
         self.sys_driver_lbl.set_label(driver_desc)
 
@@ -1005,7 +1054,6 @@ class AeroWindow(Adw.ApplicationWindow):
         self._sync_sensors(snap.temps)
         self._update_hero(snap)
 
-        # Update live curve crosshair & execute curve controller if active
         curve_sensor = self._get_curve_sensor()
         cur_temp = curve_sensor.temp_c if curve_sensor else 45.0
         self.curve_editor.set_live_state(cur_temp, self.config.emergency_temp_c, self.config.curve_enabled)
@@ -1017,7 +1065,10 @@ class AeroWindow(Adw.ApplicationWindow):
                 if self._last_curve_applied_pct is None or abs(target - self._last_curve_applied_pct) >= 2:
                     self._last_curve_applied_pct = target
                     backend = self.backend
-                    self._run_backend_async(lambda f=fan, p=target: backend.set_manual_percent(f, float(p)))
+                    cur_lang = self.lang
+                    self._run_backend_async(
+                        lambda f=fan, p=target, l=cur_lang: backend.set_manual_percent(f, float(p), lang=l)
+                    )
 
         return True
 
