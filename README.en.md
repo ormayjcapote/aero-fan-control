@@ -13,14 +13,20 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ormayjcapote/aero-fan-control/releases">
+    <img src="https://img.shields.io/github/downloads/ormayjcapote/aero-fan-control/total?style=for-the-badge&label=Downloads&color=0A84FF" alt="Total Downloads" />
+  </a>
+  <a href="https://github.com/ormayjcapote/aero-fan-control/stargazers">
+    <img src="https://img.shields.io/github/stars/ormayjcapote/aero-fan-control?style=for-the-badge&label=Stars&color=FF9F0A" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/ormayjcapote/aero-fan-control/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ormayjcapote/aero-fan-control?style=for-the-badge&label=Release&color=30D158" alt="Latest Release" />
+  </a>
   <a href="https://github.com/ormayjcapote/aero-fan-control/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ormayjcapote/aero-fan-control/ci.yml?style=for-the-badge&label=CI" alt="CI Status" />
   </a>
   <img src="https://img.shields.io/badge/CachyOS-Arch%20Linux-0A84FF?style=for-the-badge&logo=archlinux&logoColor=white" alt="CachyOS Linux" />
-  <img src="https://img.shields.io/badge/GTK4%20%2B%20Libadwaita-Native-30D158?style=for-the-badge&logo=gnome&logoColor=white" alt="GTK4 Libadwaita" />
-  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-FF9F0A?style=for-the-badge" alt="English and Spanish" />
-  <img src="https://img.shields.io/badge/Version-1.2.1-5AC8FA?style=for-the-badge" alt="Version 1.2.1" />
-  <img src="https://img.shields.io/badge/License-MIT-8E8E93?style=for-the-badge" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20ES-5AC8FA?style=for-the-badge" alt="English and Spanish" />
   <a href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&currency_code=USD&item_name=Donation+to+Aero+Fan+Control+for+CachyOS+Linux">
     <img src="https://img.shields.io/badge/PayPal-Support%20the%20Developer-0070BA?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal" />
   </a>
@@ -88,7 +94,14 @@ sudo pacman -S python python-gobject python-cairo gtk4 libadwaita polkit
 
 ## Installation
 
-### Option 1: Quick Installer
+### Option 1: Prebuilt CachyOS / Arch Package (1-line, recommended)
+
+```bash
+curl -LO https://github.com/ormayjcapote/aero-fan-control/releases/latest/download/aero-fan-control-any.pkg.tar.zst
+sudo pacman -U aero-fan-control-any.pkg.tar.zst
+```
+
+### Option 2: Quick Installer from Source
 
 ```bash
 git clone https://github.com/ormayjcapote/aero-fan-control.git
@@ -99,7 +112,7 @@ chmod +x aero-fan-control install.sh scripts/aero-helper
 ./install.sh --system   # Optional: system-wide Polkit policy
 ```
 
-### Option 2: Native CachyOS / Arch Package (`PKGBUILD`)
+### Option 3: Build Locally with `PKGBUILD`
 
 ```bash
 cd packaging

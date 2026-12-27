@@ -1,0 +1,65 @@
+name: Build & Publish Release Package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach built package assets to (e.g. v1.2.1)"
+        required: true
+        default: "v1.2.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build-arch-pkg:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git python python-gobject python-cairo gtk4 libadwaita polkit hicolor-icon-theme github-cli
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "ver=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build native Arch / CachyOS package (.pkg.tar.zst)
+        run: |
+          useradd -m builder
+          chown -R builder:builder "${GITHUB_WORKSPACE}"
+          su - builder -c "cd '${GITHUB_WORKSPACE}/packaging' && makepkg -f --noconfirm"
+
+      - name: Create portable source archive (.tar.gz)
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          git archive --format=tar.gz --prefix="aero-fan-control-${TAG#v}/" -o "aero-fan-control-${TAG}.tar.gz" HEAD
+
+      - name: Upload package assets to GitHub Release (enables download counter)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          PKG_FILE=$(ls packaging/aero-fan-control-*.pkg.tar.zst | head -n 1)
+          cp "${PKG_FILE}" "aero-fan-control-any.pkg.tar.zst"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${PKG_FILE}" "aero-fan-control-any.pkg.tar.zst" "aero-fan-control-${TAG}.tar.gz" --clobber
+          else
+            gh release create "${TAG}" "${PKG_FILE}" "aero-fan-control-any.pkg.tar.zst" "aero-fan-control-${TAG}.tar.gz" \
+              --title "Aero ${TAG}" --generate-notes
+          fi

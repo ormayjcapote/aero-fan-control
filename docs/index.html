@@ -181,6 +181,39 @@
 
     .cta-row .pill-btn { padding: 12px 24px; font-size: 15px; }
 
+    /* Live GitHub Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      max-width: 760px;
+      margin: 0 auto 36px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     /* Showcase switcher */
     .showcase-tabs {
       display: inline-flex;
@@ -376,6 +409,25 @@
         <a class="pill-btn" href="https://github.com/ormayjcapote/aero-fan-control" target="_blank" rel="noopener" data-i18n="cta_star">★ Dar estrella en GitHub</a>
       </div>
 
+      <div class="stats-strip" aria-label="Live repository statistics">
+        <div class="stat-tile">
+          <div id="statDownloads" class="stat-val">—</div>
+          <div class="stat-lbl" data-i18n="st_dl">Descargas</div>
+        </div>
+        <div class="stat-tile">
+          <div id="statStars" class="stat-val">—</div>
+          <div class="stat-lbl" data-i18n="st_stars">Estrellas GitHub</div>
+        </div>
+        <div class="stat-tile">
+          <div id="statVersion" class="stat-val">v1.2.1</div>
+          <div class="stat-lbl" data-i18n="st_ver">Última Versión</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val">MIT</div>
+          <div class="stat-lbl" data-i18n="st_lic">Software Libre</div>
+        </div>
+      </div>
+
       <div class="showcase-tabs">
         <button class="tab-btn active" onclick="showShot('dark', this)" data-i18n="tab_dark">Modo Oscuro</button>
         <button class="tab-btn" onclick="showShot('light', this)" data-i18n="tab_light">Modo Claro</button>
@@ -432,24 +484,23 @@
 
       <div class="install-grid">
         <div class="card">
-          <span class="card-badge">INSTALADOR RÁPIDO</span>
-          <h3 data-i18n="i1_t">Desde GitHub (recomendado)</h3>
+          <span class="card-badge">PAQUETE CACHYOS / ARCH</span>
+          <h3 data-i18n="i0_t">Paquete precompilado (recomendado)</h3>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>curl -LO https://github.com/ormayjcapote/aero-fan-control/releases/latest/download/aero-fan-control-any.pkg.tar.zst
+sudo pacman -U aero-fan-control-any.pkg.tar.zst</pre>
+          </div>
+        </div>
+        <div class="card">
+          <span class="card-badge">DESDE CÓDIGO FUENTE</span>
+          <h3 data-i18n="i1_t">Instalador rápido</h3>
           <div class="code-box">
             <button class="copy-btn" onclick="copyCode(this)">Copy</button>
             <pre>git clone https://github.com/ormayjcapote/aero-fan-control.git
 cd aero-fan-control
 ./install.sh
 ./install.sh --system   # Polkit</pre>
-          </div>
-        </div>
-        <div class="card">
-          <span class="card-badge">ARCH / CACHYOS PKG</span>
-          <h3 data-i18n="i2_t">Compilar paquete nativo (.pkg.tar.zst)</h3>
-          <div class="code-box">
-            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-            <pre>cd aero-fan-control/packaging
-makepkg -si
-aero-fan-control --demo</pre>
           </div>
         </div>
       </div>
@@ -519,8 +570,12 @@ aero-fan-control --demo</pre>
         f6_p: 'Prueba 3 ventiladores PWM virtuales y respuesta física térmica interactiva con aero-fan-control --demo sin permisos de administrador.',
         inst_title: 'Instálala en segundos',
         inst_sub: 'Compatible con CachyOS, Arch Linux y derivados con GTK4 y Libadwaita.',
-        i1_t: 'Desde GitHub (recomendado)',
-        i2_t: 'Compilar paquete nativo (.pkg.tar.zst)',
+        st_dl: 'Descargas',
+        st_stars: 'Estrellas GitHub',
+        st_ver: 'Última Versión',
+        st_lic: 'Software Libre',
+        i0_t: 'Paquete precompilado (recomendado)',
+        i1_t: 'Instalador rápido',
         sup_t: '♥ Apoya el desarrollo de Aero',
         sup_p: 'Aero es software libre bajo licencia MIT. Si mantiene tu equipo en CachyOS fresco y silencioso, puedes invitar un café al desarrollador por PayPal (ormayjcapote@gmail.com).',
         sup_cta: 'Donar con PayPal'
@@ -553,8 +608,12 @@ aero-fan-control --demo</pre>
         f6_p: 'Preview 3 virtual PWM fans and dynamic thermal physics with aero-fan-control --demo without root permissions.',
         inst_title: 'Install in seconds',
         inst_sub: 'Built for CachyOS, Arch Linux, and derivatives with GTK4 and Libadwaita.',
-        i1_t: 'From GitHub (recommended)',
-        i2_t: 'Build native Arch/CachyOS package',
+        st_dl: 'Downloads',
+        st_stars: 'GitHub Stars',
+        st_ver: 'Latest Version',
+        st_lic: 'Open Source',
+        i0_t: 'Prebuilt package (recommended)',
+        i1_t: 'Quick installer from source',
         sup_t: '♥ Support Aero Development',
         sup_p: 'Aero is free MIT-licensed software. If it keeps your CachyOS machine cool and quiet, you can buy the developer a coffee via PayPal (ormayjcapote@gmail.com).',
         sup_cta: 'Donate with PayPal'
@@ -575,6 +634,34 @@ aero-fan-control --demo</pre>
       applyLang();
     }
     applyLang();
+
+    async function loadLiveStats() {
+      try {
+        const [repoRes, relRes] = await Promise.all([
+          fetch('https://api.github.com/repos/ormayjcapote/aero-fan-control'),
+          fetch('https://api.github.com/repos/ormayjcapote/aero-fan-control/releases')
+        ]);
+        if (repoRes.ok) {
+          const repo = await repoRes.json();
+          document.getElementById('statStars').innerText = (repo.stargazers_count ?? 0).toLocaleString();
+        }
+        if (relRes.ok) {
+          const releases = await relRes.json();
+          let total = 0;
+          for (const rel of releases) {
+            for (const a of (rel.assets || [])) total += (a.download_count || 0);
+          }
+          document.getElementById('statDownloads').innerText = total.toLocaleString();
+          if (releases[0]?.tag_name) {
+            document.getElementById('statVersion').innerText = releases[0].tag_name;
+          }
+        }
+      } catch (_err) {
+        document.getElementById('statDownloads').innerText = '0';
+        document.getElementById('statStars').innerText = '0';
+      }
+    }
+    loadLiveStats();
   </script>
 </body>
 </html>
