@@ -2,12 +2,14 @@
 Type=Application
 Version=1.0
 Name=Aero
-GenericName=Control de Ventiladores
-Comment=Control térmico y de ventiladores con estética Apple para CachyOS Linux
+GenericName=Fan & Thermal Control
+GenericName[es]=Control de Ventiladores
+Comment=Apple-inspired fan and thermal control for CachyOS Linux
+Comment[es]=Control térmico y de ventiladores con estética Apple para CachyOS Linux
 Exec=aero-fan-control
 Icon=org.cachyos.aero
 Terminal=false
 Categories=System;HardwareSettings;Monitor;GTK;
-Keywords=fan;ventilador;temperatura;thermal;cooling;cachyos;pwm;rpm;
+Keywords=fan;ventilador;temperatura;temperature;thermal;cooling;cachyos;pwm;rpm;
 StartupNotify=true
 StartupWMClass=org.cachyos.aero

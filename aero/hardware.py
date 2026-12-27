@@ -20,6 +20,7 @@ HWMON_ROOT = Path("/sys/class/hwmon")
 ASUS_POLICY_PATH = Path("/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy")
 ACPI_PROFILE_PATH = Path("/sys/firmware/acpi/platform_profile")
 ACPI_CHOICES_PATH = Path("/sys/firmware/acpi/platform_profile_choices")
+HELPER_PKG_PATH = Path("/usr/lib/aero-fan-control/aero-helper")
 HELPER_INSTALLED_PATH = Path("/usr/local/libexec/aero-helper")
 HELPER_LOCAL_PATH = Path(__file__).resolve().parent.parent / "scripts" / "aero-helper"
 
@@ -339,10 +340,9 @@ class LinuxHardwareBackend:
         )
 
     def _helper_executable(self) -> Optional[Path]:
-        if HELPER_INSTALLED_PATH.exists() and os.access(HELPER_INSTALLED_PATH, os.X_OK):
-            return HELPER_INSTALLED_PATH
-        if HELPER_LOCAL_PATH.exists():
-            return HELPER_LOCAL_PATH
+        for candidate in (HELPER_PKG_PATH, HELPER_INSTALLED_PATH, HELPER_LOCAL_PATH):
+            if candidate.exists() and os.access(candidate, os.X_OK):
+                return candidate
         return None
 
     def write_sysfs_batch(self, operations: List[Tuple[str, str]], lang: str = "es") -> Tuple[bool, str]:

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.cachyos.aero</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Aero</name>
+  <summary>Apple-inspired fan and thermal control for CachyOS Linux</summary>
+  <summary xml:lang="es">Control térmico y de ventiladores con estética Apple para CachyOS Linux</summary>
+
+  <description>
+    <p>
+      Aero is a native GTK4 and Libadwaita application for CachyOS and Arch Linux
+      designed to monitor hardware temperatures in real time and control laptop or desktop
+      fans with a refined macOS Sequoia aesthetic.
+    </p>
+    <p xml:lang="es">
+      Aero es una aplicación nativa GTK4 y Libadwaita para CachyOS y Arch Linux
+      diseñada para monitorear temperaturas en tiempo real y controlar los ventiladores
+      de laptops y PCs con estética inspirada en macOS Sequoia.
+    </p>
+    <ul>
+      <li>Live-switchable Dark and Light themes plus English and Spanish UI</li>
+      <li>60 FPS animated turbine gauge and segmented thermal profiles</li>
+      <li>Interactive smart fan curve editor with hysteresis and emergency thermal override</li>
+      <li>Safe non-root GUI using Polkit and a strictly allowlisted sysfs helper</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">org.cachyos.aero.desktop</launchable>
+
+  <url type="homepage">https://github.com/ormayjcapote/aero-fan-control</url>
+  <url type="bugtracker">https://github.com/ormayjcapote/aero-fan-control/issues</url>
+  <url type="donation">https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&amp;currency_code=USD</url>
+
+  <developer id="io.github.ormayjcapote">
+    <name>Ormay Capote</name>
+  </developer>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Aero Dark Mode with interactive smart fan curve</caption>
+      <image>https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/docs/images/aero-dark-mode.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Aero English Interface</caption>
+      <image>https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/docs/images/aero-english-mode.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Aero Light Mode</caption>
+      <image>https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/docs/images/aero-light-mode.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Real-time thermal sensor Bento cards with sparklines</caption>
+      <image>https://raw.githubusercontent.com/ormayjcapote/aero-fan-control/main/docs/images/aero-sensors-bento.png</image>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="1.2.1" date="2026-12-27">
+      <description>
+        <p>Arch Linux / AUR and CachyOS packaging standards compliance, AppStream metainfo, and /usr/lib layout.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-27">
+      <description>
+        <p>Full English and Spanish UI support with live ES/EN header switcher.</p>
+      </description>
+    </release>
+  </releases>
+</component>

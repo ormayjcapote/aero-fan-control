@@ -41,9 +41,9 @@ echo "  Ejecuta: ${USER_BIN}/aero-fan-control"
 # 2) Instalación opcional de helper Polkit a nivel de sistema
 if [[ "${1:-}" == "--system" ]]; then
   echo "→ Instalando aero-helper y política Polkit (requiere sudo)..."
-  sudo install -Dm755 "${ROOT_DIR}/scripts/aero-helper" /usr/local/libexec/aero-helper
+  sudo install -Dm755 "${ROOT_DIR}/scripts/aero-helper" /usr/lib/aero-fan-control/aero-helper
   sudo install -Dm644 "${ROOT_DIR}/packaging/${APP_ID}.policy" /usr/share/polkit-1/actions/${APP_ID}.policy
-  echo "✓ Control privilegiado Polkit instalado en /usr/local/libexec/aero-helper"
+  echo "✓ Control privilegiado Polkit instalado en /usr/lib/aero-fan-control/aero-helper"
 else
   echo ""
   echo "Tip: Para habilitar la política Polkit sin repetir contraseña en cada ajuste:"

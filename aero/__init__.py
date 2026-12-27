@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 
 __app_name__ = "Aero"
 __app_id__ = "org.cachyos.aero"
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 DEVELOPER_PAYPAL_EMAIL = "ormayjcapote@gmail.com"
 

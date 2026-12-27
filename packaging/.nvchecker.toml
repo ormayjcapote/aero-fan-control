@@ -1,0 +1,4 @@
+[aero-fan-control]
+source = "git"
+git = "https://github.com/ormayjcapote/aero-fan-control.git"
+prefix = "v"
