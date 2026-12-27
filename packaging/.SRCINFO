@@ -1,0 +1,19 @@
+pkgbase = aero-fan-control
+	pkgdesc = Apple-inspired fan and thermal control application for CachyOS and Arch Linux
+	pkgver = 1.2.1
+	pkgrel = 1
+	url = https://github.com/ormayjcapote/aero-fan-control
+	arch = any
+	license = MIT
+	depends = gtk4
+	depends = hicolor-icon-theme
+	depends = libadwaita
+	depends = polkit
+	depends = python
+	depends = python-cairo
+	depends = python-gobject
+	optdepends = lm_sensors: extended hardware sensor discovery on desktop motherboards
+	source = aero-fan-control-1.2.1.tar.gz::https://github.com/ormayjcapote/aero-fan-control/archive/refs/tags/v1.2.1.tar.gz
+	sha256sums = 900d7fb04984b85b420d65458c9538cde8bc69d98b8178d20354d1bfeda9819f
+
+pkgname = aero-fan-control
